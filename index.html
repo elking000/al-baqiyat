@@ -1094,7 +1094,7 @@
       <div class="pl-numrow"><span class="who">فودافون كاش</span><span class="num" dir="ltr">01092562271</span><button type="button" class="copy-num" onclick="copyPayNum('01092562271', this)">نسخ</button></div>
       <div class="pl-numrow"><span class="who">إنستا باي</span><span class="num" dir="ltr">01229385401</span><button type="button" class="copy-num" onclick="copyPayNum('01229385401', this)">نسخ</button></div>
       <a id="pl-wa" class="pl-wa" href="#" target="_blank">تفعيل الصفحة عبر واتساب 📲</a>
-      <a class="pl-sample" href="https://al-baqiyat.site/p/silman-eid" target="_blank">شاهد نموذجاً حياً لصفحة مفعّلة</a>
+      <a class="pl-sample" href="https://al-baqiyat.site/p/silman-eiad" target="_blank">شاهد نموذجاً حياً لصفحة مفعّلة</a>
       <p class="pl-dua" id="pl-dua">رحمه الله رحمةً واسعة وأسكنه فسيح جناته 🤍</p>
     </div>
   </div>
@@ -1488,7 +1488,7 @@
   const BASE_URL = "https://al-baqiyat.site";
 
   // ===== تحديث قسري عند تغيّر الإصدار: مسح الكاش القديم مرة واحدة تلقائياً =====
-  const APP_VERSION = "34";
+  const APP_VERSION = "35";
   (function enforceAppVersion() {
     let old = null;
     try { old = localStorage.getItem("app_ver"); } catch(e) {}
@@ -1529,19 +1529,16 @@
   
   const SHEET_ID = "1lm-t74RuBaR7q3-9-yF74LhaYRlByr0oywvaPQ9B1Gk";
   const ADMIN_URL = "https://script.google.com/macros/s/AKfycbyX2FzA161MS6YL-VxCAe1ja5MyyO_M-x3Q8NUylB_eJcWE0HbDpDpJ08uvz51xcMJTfg/exec?page=admin";
-  // مصادر الإذاعة: الأولى إذاعة القرآن الكريم من القاهرة من مصدرها الرسمي RadioJar مباشرة
-  // (MP3 عبر HTTPS — نفس مصدر holyquranradio.com الذي أثبت كينج عملياً أنه لا يفصل أبداً،
-  // ويعمل أصلياً في كل المتصفحات ومنها سفاري الآيفون)، ثم وسيط HLS لنفس المحطة احتياطياً، ثم تلاوات Qurango
+  // مصادر الإذاعة (v35): نفس مصادر وترتيب صفحة العميل البرايفت المجربة عملياً (أحمد فتحي) —
+  // وسيط HLS آمن لإذاعة القرآن الكريم من القاهرة أولاً، ثم تلاوات Qurango احتياطياً.
+  // (أُخرج RadioJar من المنصة بعد تجربتي v33/v34: سلسلة تحويلاته تعثّرت مع إدارة التشغيل.)
   const RADIO_STREAMS = [
-    "https://stream.radiojar.com/8s5u5tpdtwzuv",
     "https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8",
     "https://backup.qurango.net/radio/mix",
     "https://backup.qurango.net/radio/maher"
   ];
-  const CAIRO_QURAN_RADIO_URL = RADIO_STREAMS[0];
   let radioStreamIndex = 0;
   let radioWanted = false;
-  let radioRetryUsed = false;
   let radioStallTimer = null;
 
   const ALL_SURAHS = [
@@ -2260,7 +2257,7 @@
   function updateRadioBtn() {
     const icon = document.getElementById("radio-btn-icon");
     const txt = document.getElementById("radio-btn-txt");
-    if (radioWanted && !radioAudio.paused) {
+    if (radioWanted) {
       icon.textContent = "⏸";
       txt.textContent = "إيقاف";
     } else {
@@ -2293,23 +2290,22 @@
     if (radioHls) { try { radioHls.destroy(); } catch(e) {} radioHls = null; }
   }
 
-  // تشغيل آمن للإذاعة: يفرّق بين رفض المتصفح للتشغيل التلقائي (NotAllowedError — لا نبدّل المصدر)
-  // وبين فشل حقيقي في البث، ويراقب بدء التشغيل بمهلة حتى لا يعلّق البث بصمت على الموبايل
-  // تشغيل بسيط على طريقة المشغلات التي لا تفصل (روح وholyquranradio): نطلب التشغيل فقط.
-  // لا تبديل للمصدر بسبب رفض وعد التشغيل ولا بمؤقّتات مراقبة — التبديل عند خطأ حقيقي فقط.
+  // تشغيل آمن للإذاعة — نسخة حرفية من صفحة العميل البرايفت المجربة (إصلاح v16 الأصلي):
+  // يفرّق بين رفض المتصفح للتشغيل التلقائي (NotAllowedError — لا نبدّل المصدر) وبين فشل
+  // حقيقي في البث، ويراقب بدء التشغيل بمهلة 12 ثانية حتى لا يعلّق البث بصمت على الموبايل
   function playRadioSafe() {
     clearRadioStallTimer();
-    const p = radioAudio.play();
-    if (p && p.catch) p.catch(() => {});
-    updateRadioBtn();
+    radioStallTimer = setTimeout(() => { if (radioWanted && radioAudio.paused) advanceRadioStream(); }, 12000);
+    radioAudio.play().then(updateRadioBtn).catch((err) => {
+      if (err && err.name === "NotAllowedError") { updateRadioBtn(); return; }
+      if (radioWanted) advanceRadioStream();
+    });
   }
 
   // تحميل مكتبة HLS مسبقاً عند أول لمسة للشاشة حتى تكون جاهزة لحظة ضغط زر الإذاعة
   document.addEventListener("pointerdown", function preloadHlsOnce() {
     document.removeEventListener("pointerdown", preloadHlsOnce);
     if (!radioAudio.canPlayType("application/vnd.apple.mpegurl")) loadHlsLib();
-    // تجهيز مصدر القاهرة مسبقاً (ربط وتحميل فقط دون تشغيل) حتى يبدأ فوراً عند الضغط ولا نهرب للمصدر الاحتياطي
-    if (!radioAudio.src && !radioHls && !radioHlsAttaching) setRadioStream(0);
   });
 
   function setRadioStream(index) {
@@ -2335,8 +2331,6 @@
         radioHls.on(Hls.Events.ERROR, (ev, data) => {
           if (data && data.fatal && radioWanted) advanceRadioStream();
         });
-        // لا رقيب دوري بعد بدء البث (حُذف في v31): الفحص عند البدء فقط، ولا نقل للمحطة
-        // الاحتياطية إلا عند خطأ قاتل فعلي — تماماً كصفحة العميل البرايفت المجربة عملياً.
         if (radioWanted) playRadioSafe();
       });
       return;
@@ -2363,7 +2357,7 @@
         btnPlayPause.textContent = "▶";
       }
       radioWanted = true;
-      if (!radioAudio.src) setRadioStream(radioStreamIndex);
+      if (!radioAudio.src && !radioHlsAttaching && !radioHls) setRadioStream(radioStreamIndex);
       if (radioHlsAttaching) { updateRadioBtn(); return; }
       playRadioSafe();
     } else {
@@ -2374,26 +2368,13 @@
     }
   }
 
-  // حالة الزر تتبع أحداث العنصر نفسه مباشرة — فتعكس الحقيقة دائماً
-  radioAudio.addEventListener('playing', () => { radioRetryUsed = false; clearRadioStallTimer(); updateRadioBtn(); });
-  radioAudio.addEventListener('pause', () => { clearRadioStallTimer(); updateRadioBtn(); });
-  // التبديل للمصدر التالي عند خطأ حقيقي من العنصر فقط: مهلة 4 ثوانٍ ثم فحص أن الصوت ما زال
-  // متوقفاً فعلاً، ومصدر القاهرة يُعاد مرة واحدة برابط جديد (توكن RadioJar قصير العمر) قبل تجاوزه.
-  // لا مستمع 'stalled' مبدّلاً: المتصفح يتعافى من التقطيع وحده كما في المشغلات البسيطة.
-  radioAudio.addEventListener('error', () => {
-    if (!radioWanted) return;
+  radioAudio.addEventListener('error', () => { if (radioWanted) advanceRadioStream(); });
+  radioAudio.addEventListener('stalled', () => {
     clearRadioStallTimer();
-    radioStallTimer = setTimeout(() => {
-      if (!radioWanted || !radioAudio.paused) return;
-      if (radioStreamIndex === 0 && !radioRetryUsed) {
-        radioRetryUsed = true;
-        setRadioStream(0);
-        playRadioSafe();
-      } else {
-        advanceRadioStream();
-      }
-    }, 4000);
+    radioStallTimer = setTimeout(() => { if (radioWanted) advanceRadioStream(); }, 8000);
   });
+  ['playing', 'canplay', 'progress'].forEach(ev => radioAudio.addEventListener(ev, clearRadioStallTimer));
+  radioAudio.addEventListener('pause', clearRadioStallTimer);
 
   function switchQuranMode(mode) {
     const btnRead = document.getElementById("btn-mode-read");
