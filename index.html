@@ -1488,7 +1488,7 @@
   const BASE_URL = "https://al-baqiyat.site";
 
   // ===== تحديث قسري عند تغيّر الإصدار: مسح الكاش القديم مرة واحدة تلقائياً =====
-  const APP_VERSION = "35";
+  const APP_VERSION = "36";
   (function enforceAppVersion() {
     let old = null;
     try { old = localStorage.getItem("app_ver"); } catch(e) {}
@@ -1529,13 +1529,15 @@
   
   const SHEET_ID = "1lm-t74RuBaR7q3-9-yF74LhaYRlByr0oywvaPQ9B1Gk";
   const ADMIN_URL = "https://script.google.com/macros/s/AKfycbyX2FzA161MS6YL-VxCAe1ja5MyyO_M-x3Q8NUylB_eJcWE0HbDpDpJ08uvz51xcMJTfg/exec?page=admin";
-  // مصادر الإذاعة (v35): نفس مصادر وترتيب صفحة العميل البرايفت المجربة عملياً (أحمد فتحي) —
-  // وسيط HLS آمن لإذاعة القرآن الكريم من القاهرة أولاً، ثم تلاوات Qurango احتياطياً.
-  // (أُخرج RadioJar من المنصة بعد تجربتي v33/v34: سلسلة تحويلاته تعثّرت مع إدارة التشغيل.)
+  // مصادر الإذاعة (v36): RadioJar أولاً — MP3 مباشر من إذاعة القرآن بالقاهرة يغذّيه المتصفح
+  // نفسه بلا حاجة لسكربتات الصفحة، فيعيش عند وضع الصفحة في الخلفية (نفس مصدر holyquranradio
+  // الذي لا يفصل أبداً)، ثم وسيط HLS لنفس المحطة (مجرّب في المقدمة في v35)، ثم تلاوات
+  // Qurango. الإدارة كلها إدارة صفحة أحمد المجربة من v35 كما هي.
   const RADIO_STREAMS = [
+    "https://stream.radiojar.com/8s5u5tpdtwzuv",
     "https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8",
-    "https://backup.qurango.net/radio/mix",
-    "https://backup.qurango.net/radio/maher"
+    "https://backup.qurango.net/radio/maher",
+    "https://backup.qurango.net/radio/mix"
   ];
   let radioStreamIndex = 0;
   let radioWanted = false;
@@ -2264,6 +2266,27 @@
       icon.textContent = "▶";
       txt.textContent = "استماع";
     }
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = radioWanted ? "playing" : "paused"; } catch (e) {}
+    }
+  }
+
+  // جلسة الوسائط (v36): تجعل الأندرويد يعامل الإذاعة كمشغّل حقيقي — كنترول من شاشة القفل
+  // وإشعارات، وفرصة أقل لقتل التشغيل في الخلفية. تُضبط مرة واحدة عند أول تشغيل.
+  let mediaSessionReady = false;
+  function setupMediaSession() {
+    if (mediaSessionReady || !('mediaSession' in navigator)) return;
+    mediaSessionReady = true;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: "إذاعة القرآن الكريم",
+        artist: "بث مباشر من القاهرة 24 ساعة",
+        album: "الباقيات — صدقة جارية",
+        artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }]
+      });
+      navigator.mediaSession.setActionHandler('play', () => { if (radioAudio.paused) toggleRadio(); });
+      navigator.mediaSession.setActionHandler('pause', () => { if (!radioAudio.paused) toggleRadio(); });
+    } catch (e) {}
   }
 
   function clearRadioStallTimer() {
@@ -2311,9 +2334,9 @@
   function setRadioStream(index) {
     radioStreamIndex = index;
     const url = RADIO_STREAMS[index];
-    // صدق التسمية: شارة «من القاهرة» تظهر فقط مع مصدر القاهرة نفسه، والاحتياطي يُسمى بثاً قرآنياً عاماً
+    // صدق التسمية: أول مصدرين هما إذاعة القاهرة نفسها (RadioJar ووسيطها)، والاحتياطي يُسمى بثاً قرآنياً عاماً
     const badge = document.getElementById("radio-live-badge");
-    if (badge) badge.innerHTML = '<span class="live-dot"></span> ' + (index === 0 ? "بث مباشر من القاهرة 24 ساعة" : "بث قرآني مباشر 24 ساعة");
+    if (badge) badge.innerHTML = '<span class="live-dot"></span> ' + (index <= 1 ? "بث مباشر من القاهرة 24 ساعة" : "بث قرآني مباشر 24 ساعة");
     destroyRadioHls();
     if (url.indexOf(".m3u8") !== -1) {
       if (radioAudio.canPlayType("application/vnd.apple.mpegurl")) {
@@ -2351,6 +2374,7 @@
   }
 
   function toggleRadio() {
+    setupMediaSession();
     if (radioAudio.paused) {
       if (!audio.paused) {
         audio.pause();
