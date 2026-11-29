@@ -1488,7 +1488,7 @@
   const BASE_URL = "https://al-baqiyat.site";
 
   // ===== تحديث قسري عند تغيّر الإصدار: مسح الكاش القديم مرة واحدة تلقائياً =====
-  const APP_VERSION = "36";
+  const APP_VERSION = "37";
   (function enforceAppVersion() {
     let old = null;
     try { old = localStorage.getItem("app_ver"); } catch(e) {}
@@ -2256,6 +2256,11 @@
   }
 
   // مشغل إذاعة القرآن الكريم المباشر 24 ساعة — مصادر متعددة وتبديل تلقائي عند الفشل أو التقطيع
+  // (v37) radioAttemptId: رقم محاولة التشغيل الحالية — كل استدعاء متأخر من محاولة سابقة
+  // (وعد play() فاشل أو مؤقت مراقبة أو خطأ HLS) يُتجاهل، فلا يتبدّل المصدر مرتين لعطل واحد
+  let radioAttemptId = 0;
+  let radioTimeAtStall = -1; // لقطة currentTime عند بدء التعليق — للتحقق من الثبات الفعلي قبل التبديل
+
   function updateRadioBtn() {
     const icon = document.getElementById("radio-btn-icon");
     const txt = document.getElementById("radio-btn-txt");
@@ -2266,27 +2271,47 @@
       icon.textContent = "▶";
       txt.textContent = "استماع";
     }
-    if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.playbackState = radioWanted ? "playing" : "paused"; } catch (e) {}
-    }
+    syncMediaSessionState();
   }
 
-  // جلسة الوسائط (v36): تجعل الأندرويد يعامل الإذاعة كمشغّل حقيقي — كنترول من شاشة القفل
-  // وإشعارات، وفرصة أقل لقتل التشغيل في الخلفية. تُضبط مرة واحدة عند أول تشغيل.
-  let mediaSessionReady = false;
-  function setupMediaSession() {
-    if (mediaSessionReady || !('mediaSession' in navigator)) return;
-    mediaSessionReady = true;
+  // جلسة وسائط موحّدة (v37): للإذاعة وتلاوات القراء معاً — بيانات ومهام المصدر الحالي،
+  // وكنترول من شاشة القفل والإشعارات، وحماية للتشغيل في الخلفية عند قفل الشاشة
+  let mediaSessionMode = null; // 'radio' | 'quran'
+  function setupMediaSession(mode, info) {
+    if (!('mediaSession' in navigator)) return;
+    mediaSessionMode = mode;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: "إذاعة القرآن الكريم",
-        artist: "بث مباشر من القاهرة 24 ساعة",
-        album: "الباقيات — صدقة جارية",
-        artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }]
+      if (mode === 'radio') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: "إذاعة القرآن الكريم",
+          artist: "بث مباشر من القاهرة 24 ساعة",
+          album: "الباقيات — صدقة جارية",
+          artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }]
+        });
+      } else {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: (info && info.title) ? info.title : "المصحف الشريف",
+          artist: (info && info.reciter) ? info.reciter : "",
+          album: "الباقيات — صدقة جارية",
+          artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }]
+        });
+      }
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (mediaSessionMode === 'radio') { if (radioAudio.paused) toggleRadio(); }
+        else if (audio.paused) toggleAudio();
       });
-      navigator.mediaSession.setActionHandler('play', () => { if (radioAudio.paused) toggleRadio(); });
-      navigator.mediaSession.setActionHandler('pause', () => { if (!radioAudio.paused) toggleRadio(); });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        if (mediaSessionMode === 'radio') { if (!radioAudio.paused) toggleRadio(); }
+        else if (!audio.paused) toggleAudio();
+      });
+      navigator.mediaSession.setActionHandler('nexttrack', mode === 'quran' ? () => playNextSurah() : null);
+      navigator.mediaSession.setActionHandler('previoustrack', mode === 'quran' ? () => playPrevSurah() : null);
     } catch (e) {}
+    syncMediaSessionState();
+  }
+  function syncMediaSessionState() {
+    if (!('mediaSession' in navigator)) return;
+    try { navigator.mediaSession.playbackState = (!radioAudio.paused || !audio.paused) ? "playing" : "paused"; } catch (e) {}
   }
 
   function clearRadioStallTimer() {
@@ -2313,15 +2338,23 @@
     if (radioHls) { try { radioHls.destroy(); } catch(e) {} radioHls = null; }
   }
 
-  // تشغيل آمن للإذاعة — نسخة حرفية من صفحة العميل البرايفت المجربة (إصلاح v16 الأصلي):
-  // يفرّق بين رفض المتصفح للتشغيل التلقائي (NotAllowedError — لا نبدّل المصدر) وبين فشل
-  // حقيقي في البث، ويراقب بدء التشغيل بمهلة 12 ثانية حتى لا يعلّق البث بصمت على الموبايل
-  function playRadioSafe() {
+  // بوابة التبديل الوحيدة: لا يمر إلا فشل المحاولة الحالية نفسها، ومرة واحدة فقط —
+  // تزامن حدث error مع فشل وعد play() لنفس العطل ينتج تبديلاً واحداً لا اثنين
+  function advanceFromAttempt(attempt) {
+    if (!radioWanted || attempt !== radioAttemptId) return;
+    radioAttemptId++;
+    advanceRadioStream();
+  }
+
+  // تشغيل آمن للإذاعة (إصلاح v16 الأصلي من صفحة العميل المجربة): يفرّق بين رفض المتصفح
+  // للتشغيل التلقائي (NotAllowedError — لا نبدّل المصدر) وبين فشل حقيقي في البث، ويراقب
+  // بدء التشغيل بمهلة 12 ثانية حتى لا يعلّق البث بصمت على الموبايل
+  function playRadioSafe(attempt) {
     clearRadioStallTimer();
-    radioStallTimer = setTimeout(() => { if (radioWanted && radioAudio.paused) advanceRadioStream(); }, 12000);
+    radioStallTimer = setTimeout(() => { if (radioWanted && radioAudio.paused) advanceFromAttempt(attempt); }, 12000);
     radioAudio.play().then(updateRadioBtn).catch((err) => {
       if (err && err.name === "NotAllowedError") { updateRadioBtn(); return; }
-      if (radioWanted) advanceRadioStream();
+      advanceFromAttempt(attempt);
     });
   }
 
@@ -2333,11 +2366,13 @@
 
   function setRadioStream(index) {
     radioStreamIndex = index;
+    const attempt = ++radioAttemptId;
     const url = RADIO_STREAMS[index];
     // صدق التسمية: أول مصدرين هما إذاعة القاهرة نفسها (RadioJar ووسيطها)، والاحتياطي يُسمى بثاً قرآنياً عاماً
     const badge = document.getElementById("radio-live-badge");
     if (badge) badge.innerHTML = '<span class="live-dot"></span> ' + (index <= 1 ? "بث مباشر من القاهرة 24 ساعة" : "بث قرآني مباشر 24 ساعة");
     destroyRadioHls();
+    radioHlsAttaching = false;
     if (url.indexOf(".m3u8") !== -1) {
       if (radioAudio.canPlayType("application/vnd.apple.mpegurl")) {
         radioAudio.src = url;
@@ -2345,16 +2380,19 @@
       }
       radioHlsAttaching = true;
       loadHlsLib().then(ok => {
+        if (attempt !== radioAttemptId) return; // محاولة أحدث سبقتنا — تجاهل
         radioHlsAttaching = false;
-        if (radioStreamIndex !== index) return;
-        if (!ok || !window.Hls || !Hls.isSupported()) { advanceRadioStream(); return; }
+        if (!ok || !window.Hls || !Hls.isSupported()) { advanceFromAttempt(attempt); return; }
         radioHls = new Hls({ enableWorker: false });
         radioHls.loadSource(url);
         radioHls.attachMedia(radioAudio);
         radioHls.on(Hls.Events.ERROR, (ev, data) => {
-          if (data && data.fatal && radioWanted) advanceRadioStream();
+          if (data && data.fatal) advanceFromAttempt(attempt);
         });
-        if (radioWanted) playRadioSafe();
+        // (v37) لا نطلب التشغيل إلا بعد وصول بيان البث فعلاً — play() قبلها قد يعلّق بصمت
+        radioHls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (radioWanted) playRadioSafe(attempt);
+        });
       });
       return;
     }
@@ -2365,37 +2403,73 @@
     clearRadioStallTimer();
     if (radioStreamIndex < RADIO_STREAMS.length - 1) {
       setRadioStream(radioStreamIndex + 1);
-      if (radioWanted) playRadioSafe();
+      if (radioWanted && !radioHlsAttaching) playRadioSafe(radioAttemptId);
     } else {
+      // فشلت كل المصادر: نصفر المؤشر والمصدر حتى تبدأ المحاولة التالية من إذاعة القاهرة
       radioWanted = false;
+      radioStreamIndex = 0;
+      destroyRadioHls();
+      radioHlsAttaching = false;
+      radioAudio.removeAttribute("src");
+      try { radioAudio.load(); } catch (e) {}
       updateRadioBtn();
       alert("تعذّر الاتصال ببث الإذاعة الآن، يرجى المحاولة بعد قليل.");
     }
   }
 
+  // إيقاف كامل للإذاعة (v37): يدمّر HLS ويمسح المؤقتات والمصدر ويبطل المحاولة الجارية —
+  // يُستخدم عند إيقاف الإذاعة وعند تشغيل أي سورة حتى لا يبقى أثر يعيد تشغيلها في الخلفية
+  function stopRadioCompletely() {
+    radioWanted = false;
+    radioAttemptId++;
+    clearRadioStallTimer();
+    destroyRadioHls();
+    radioHlsAttaching = false;
+    try { radioAudio.pause(); } catch (e) {}
+    radioAudio.removeAttribute("src");
+    try { radioAudio.load(); } catch (e) {}
+    updateRadioBtn();
+  }
+
   function toggleRadio() {
-    setupMediaSession();
+    setupMediaSession('radio');
     if (radioAudio.paused) {
       if (!audio.paused) {
         audio.pause();
+        audioWanted = false;
         btnPlayPause.textContent = "▶";
       }
       radioWanted = true;
       if (!radioAudio.src && !radioHlsAttaching && !radioHls) setRadioStream(radioStreamIndex);
       if (radioHlsAttaching) { updateRadioBtn(); return; }
-      playRadioSafe();
+      playRadioSafe(radioAttemptId);
     } else {
-      radioWanted = false;
-      clearRadioStallTimer();
-      radioAudio.pause();
-      updateRadioBtn();
+      stopRadioCompletely();
     }
   }
 
-  radioAudio.addEventListener('error', () => { if (radioWanted) advanceRadioStream(); });
+  radioAudio.addEventListener('error', () => {
+    if (!radioWanted) return;
+    // حدث error قد يتزامن مع فشل وعد play() لنفس العطل: نتجاهل بقايا حدث قديم أثناء
+    // تشغيل سليم، ونؤجّل التبديل خطوة واحدة عبر بوابة المحاولة فلا يحدث تبديل مزدوج
+    if (!radioAudio.error && radioAudio.readyState >= 2) return;
+    const attempt = radioAttemptId;
+    setTimeout(() => advanceFromAttempt(attempt), 0);
+  });
   radioAudio.addEventListener('stalled', () => {
+    if (!radioWanted) return;
     clearRadioStallTimer();
-    radioStallTimer = setTimeout(() => { if (radioWanted) advanceRadioStream(); }, 8000);
+    radioTimeAtStall = radioAudio.currentTime;
+    radioStallTimer = setTimeout(() => {
+      // لا نبدّل إلا إذا ثبت زمن التشغيل فعلياً طوال المهلة — التعليق اللحظي يتعافى وحده
+      if (radioWanted && radioAudio.currentTime === radioTimeAtStall) advanceFromAttempt(radioAttemptId);
+    }, 10000);
+  });
+  radioAudio.addEventListener('timeupdate', () => {
+    if (radioTimeAtStall !== -1 && radioAudio.currentTime !== radioTimeAtStall) {
+      radioTimeAtStall = -1;
+      clearRadioStallTimer();
+    }
   });
   ['playing', 'canplay', 'progress'].forEach(ev => radioAudio.addEventListener(ev, clearRadioStallTimer));
   radioAudio.addEventListener('pause', clearRadioStallTimer);
@@ -3024,6 +3098,34 @@
     renderSurahListAudio(filtered);
   }
 
+  // حالة مشغل القراء (v37): نية التشغيل وآخر زمن معروف وعداد محاولات الاسترداد —
+  // عند خطأ أو تجمّد في الخلفية يُعاد تحميل الصوت تلقائياً ويُكمل من نفس الثانية
+  let audioWanted = false;
+  let lastAudioTime = 0;
+  let audioRecoverAttempts = 0;
+  let audioStallTimer = null;
+  let audioTimeAtStall = -1;
+
+  function clearAudioStallTimer() {
+    if (audioStallTimer) { clearTimeout(audioStallTimer); audioStallTimer = null; }
+  }
+
+  function recoverQuranAudio() {
+    if (!audioWanted || !audio.src) return;
+    if (audioRecoverAttempts >= 3) return; // ثلاث محاولات كحد أقصى حتى لا ندور للأبد
+    audioRecoverAttempts++;
+    const resumeAt = lastAudioTime;
+    const src = audio.src;
+    const onMeta = () => {
+      audio.removeEventListener('loadedmetadata', onMeta);
+      try { if (resumeAt > 0) audio.currentTime = resumeAt; } catch (e) {}
+      if (audioWanted) audio.play().catch(() => {});
+    };
+    audio.addEventListener('loadedmetadata', onMeta);
+    audio.src = src;
+    audio.load();
+  }
+
   function loadAudioSurah(index, autoplay = false) {
     currentAudioSurahIndex = index;
     const baseServer = document.getElementById("reciter-select").value;
@@ -3039,31 +3141,29 @@
     if (activeEl) activeEl.classList.add('active');
 
     audio.src = audioUrl;
+    audioRecoverAttempts = 0;
+    lastAudioTime = 0;
     if (autoplay) {
-      if (!radioAudio.paused) {
-        radioAudio.pause();
-        radioWanted = false; clearRadioStallTimer();
-        document.getElementById("radio-btn-icon").textContent = "▶";
-        document.getElementById("radio-btn-txt").textContent = "استماع";
-      }
+      stopRadioCompletely(); // تشغيل سورة يوقف الإذاعة تماماً (تدمير HLS ومسح المصدر)
+      audioWanted = true;
+      setupMediaSession('quran', { title: "سورة " + ALL_SURAHS[index - 1], reciter: reciterName });
       audio.play().then(() => { btnPlayPause.textContent = "⏸"; }).catch(() => {});
     } else {
+      audioWanted = false;
       btnPlayPause.textContent = "▶";
     }
   }
 
   function toggleAudio() {
-    if (!audio.src) loadAudioSurah(currentAudioSurahIndex, true);
+    if (!audio.src) { loadAudioSurah(currentAudioSurahIndex, true); return; }
     if (audio.paused) {
-      if (!radioAudio.paused) {
-        radioAudio.pause();
-        radioWanted = false; clearRadioStallTimer();
-        document.getElementById("radio-btn-icon").textContent = "▶";
-        document.getElementById("radio-btn-txt").textContent = "استماع";
-      }
+      stopRadioCompletely();
+      audioWanted = true;
+      setupMediaSession('quran', { title: "سورة " + ALL_SURAHS[currentAudioSurahIndex - 1], reciter: document.getElementById("now-reciter").textContent });
       audio.play();
       btnPlayPause.textContent = "⏸";
     } else {
+      audioWanted = false;
       audio.pause();
       btnPlayPause.textContent = "▶";
     }
@@ -3085,6 +3185,11 @@
   }
 
   audio.ontimeupdate = function() {
+    lastAudioTime = audio.currentTime;
+    if (audioTimeAtStall !== -1 && audio.currentTime !== audioTimeAtStall) {
+      audioTimeAtStall = -1;
+      clearAudioStallTimer();
+    }
     if (audio.duration) {
       const progress = (audio.currentTime / audio.duration) * 100;
       seekBar.value = progress;
@@ -3094,6 +3199,29 @@
   };
 
   audio.onended = function() { playNextSurah(); };
+
+  // مزامنة زر التشغيل وحالة جلسة الوسائط مع أحداث المشغل نفسه (v37)، واسترداد تلقائي
+  // عند الخطأ أو تجمّد زمن التشغيل 10 ثوانٍ كاملة في حدث stalled
+  audio.addEventListener('playing', () => {
+    audioRecoverAttempts = 0;
+    clearAudioStallTimer();
+    btnPlayPause.textContent = "⏸";
+    syncMediaSessionState();
+  });
+  audio.addEventListener('pause', () => {
+    clearAudioStallTimer();
+    btnPlayPause.textContent = "▶";
+    syncMediaSessionState();
+  });
+  audio.addEventListener('error', () => { if (audioWanted) recoverQuranAudio(); });
+  audio.addEventListener('stalled', () => {
+    if (!audioWanted) return;
+    clearAudioStallTimer();
+    audioTimeAtStall = audio.currentTime;
+    audioStallTimer = setTimeout(() => {
+      if (audioWanted && audio.currentTime === audioTimeAtStall) recoverQuranAudio();
+    }, 10000);
+  });
 
   function seekAudio() {
     if (audio.duration) {

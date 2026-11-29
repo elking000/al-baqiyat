@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baqiyat-v36';
+const CACHE_NAME = 'baqiyat-v37';
 const RUNTIME_CACHE = 'baqiyat-runtime-v12';
 const PRECACHE = [
   '/',
@@ -33,11 +33,14 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
 
-  // بيانات الشيت وApps Script: شبكة فقط دائماً — لا تُخزَّن لتبقى بيانات الصفحات ودفتر العزاء حية
-  if (url.hostname === 'docs.google.com' || url.hostname === 'script.google.com') {
-    e.respondWith(fetch(e.request));
-    return;
-  }
+  // (v37) الصوت والفيديو وطلبات الأجزاء (Range) تمر للمتصفح مباشرة دون أي اعتراض —
+  // اعتراض الـ Service Worker لها كان يقطّع الإذاعة وتلاوات القراء خاصة في الخلفية
+  if (e.request.destination === 'audio' || e.request.destination === 'video' || e.request.headers.has('range')) return;
+
+  // (v37) أي دومين خارجي يمر للمتصفح مباشرة دون اعتراض (مصادر الإذاعة والقراء وبيانات
+  // الشيت وApps Script والخطوط وصور الضيوف) — باستثناء صور المصحف المصوّر على
+  // raw.githubusercontent.com التي يفيدها الكاش أثناء القراءة فتُدار بالأسفل
+  if (url.origin !== self.location.origin && url.hostname !== 'raw.githubusercontent.com') return;
 
   // مانيفست ديناميكي: التطبيق المثبت من صفحة فقيد يفتح على نفس الصفحة مباشرة (إصلاح آيفون)
   // (نفس مخرجات دالة الخادم /api/manifest — هذه النسخة تخدم الزيارات التي يعمل فيها الـ Service Worker)
@@ -109,9 +112,4 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
-
-  // باقي الطلبات الخارجية (خطوط جوجل وصور الضيوف وQR): الكاش أولاً كأفضل جهد ثم الشبكة
-  e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
-  );
 });
