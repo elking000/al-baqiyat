@@ -944,6 +944,22 @@
     .btn-share-tile { padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .tile-wa { background: #25D366; color: #FFF; }
     .tile-copy { background: #E6EAE7; color: var(--text-dark); }
+    .tile-native { background: var(--primary); color: #FFF; }
+    .tile-fb { background: #1877F2; color: #FFF; }
+    .tile-tg { background: #229ED9; color: #FFF; }
+    .tile-x { background: #111111; color: #FFF; }
+
+    /* كارت QR قابل للتنزيل والطباعة (v39) — بنفس فكرة كارت العميل البرايفت */
+    .qr-card-export { background: #FFF; border: 2px solid var(--accent); border-radius: 18px; padding: 22px 16px 18px; text-align: center; margin: 12px auto 4px; max-width: 320px; }
+    .qr-card-label { color: var(--primary); font-weight: 800; font-size: 17px; margin-bottom: 8px; }
+    .qr-card-title-pill { display: inline-block; background: var(--primary); color: #FFF; border-radius: 999px; padding: 3px 16px; font-size: 12.5px; font-weight: 700; }
+    .qr-card-name { font-size: 25px; font-weight: 800; color: var(--text-dark); margin-top: 8px; line-height: 1.4; }
+    .qr-card-date { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+    #qrcode-box { width: 184px; height: 184px; margin: 14px auto 10px; }
+    #qrcode-box img, #qrcode-box canvas { width: 184px !important; height: 184px !important; display: block; margin: 0 auto; }
+    .qr-card-caption { font-size: 12.5px; color: var(--text-muted); }
+    .btn-download-card { width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 12px; background: var(--accent); color: #FFF; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-download-card:disabled { opacity: .6; cursor: wait; }
 
     /* بانر المنصة */
     .platform-cta-card {
@@ -1043,6 +1059,8 @@
     .feat-row { background: #FFF; border: 1px solid var(--card-border); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
     .site-footer { text-align: center; padding: 16px 12px; font-size: 11px; color: var(--text-muted); }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 </head>
 <body>
 
@@ -1421,12 +1439,24 @@
     <div id="pane-share" class="tab-content">
       <div class="qr-showcase">
         <strong style="color:var(--primary); font-size:16px;">كارت الباركود الذكي (QR Code)</strong>
-        <img id="qr-element" class="qr-frame" src="" alt="QR Code">
+        <div id="qrCardExport" class="qr-card-export">
+          <div class="qr-card-label">صَدَقَةٌ جَارِيَةٌ على روح</div>
+          <div><span class="qr-card-title-pill" id="qr-card-title"></span></div>
+          <div class="qr-card-name" id="qr-card-name"></div>
+          <div class="qr-card-date" id="qr-card-date"></div>
+          <div id="qrcode-box"></div>
+          <div class="qr-card-caption">امسح الكود لقراءة القرآن والدعاء</div>
+        </div>
         <p style="font-size:12px; color:var(--text-muted); line-height:1.6;">امسح الباركود بكاميرا الموبايل لفتح صفحة الصدقة الجارية فوراً أو شاركه لطباعته في المقابر وكروت العزاء.</p>
+        <button type="button" class="btn-download-card" id="btn-download-card" onclick="downloadPageCard()">⬇️ تنزيل الكارت بالكامل للطباعة والمشاركة</button>
       </div>
 
       <div class="share-btns-grid">
-        <button type="button" class="btn-share-tile tile-wa" onclick="shareWhatsApp()">مشاركة واتساب 📲</button>
+        <button type="button" class="btn-share-tile tile-native" onclick="shareNative()">مشاركة 📤</button>
+        <button type="button" class="btn-share-tile tile-wa" onclick="shareWhatsApp()">واتساب 📲</button>
+        <button type="button" class="btn-share-tile tile-fb" onclick="shareFacebook()">فيسبوك</button>
+        <button type="button" class="btn-share-tile tile-tg" onclick="shareTelegram()">تيليجرام</button>
+        <button type="button" class="btn-share-tile tile-x" onclick="shareX()">إكس (X)</button>
         <button type="button" class="btn-share-tile tile-copy" onclick="copyLink()">نسخ الرابط 🔗</button>
       </div>
     </div>
@@ -1489,7 +1519,7 @@
   const BASE_URL = "https://al-baqiyat.site";
 
   // ===== تحديث قسري عند تغيّر الإصدار: مسح الكاش القديم مرة واحدة تلقائياً =====
-  const APP_VERSION = "38";
+  const APP_VERSION = "39";
   (function enforceAppVersion() {
     let old = null;
     try { old = localStorage.getItem("app_ver"); } catch(e) {}
@@ -1967,7 +1997,12 @@
       renderDeceasedDuas(person, isFem, isGroup);
     
       const cleanUrl = `${BASE_URL}/p/${encodeURIComponent(person.slug)}`;
-      document.getElementById("qr-element").src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=" + encodeURIComponent(cleanUrl);
+      document.getElementById("qr-card-title").textContent = person.title || "";
+      document.getElementById("qr-card-name").textContent = person.name || "";
+      const qrDateEl = document.getElementById("qr-card-date");
+      if (person.death_date) { qrDateEl.textContent = person.death_date; qrDateEl.style.display = ""; }
+      else { qrDateEl.style.display = "none"; }
+      generatePageQR(cleanUrl);
 
       tasbeehStorageKey = "tasbeeh_multicount_" + person.slug;
       try {
@@ -3571,6 +3606,78 @@
     const link = `${BASE_URL}/p/${encodeURIComponent(currentPerson.slug)}`;
     const text = encodeURIComponent(`صدقة جارية وتطبيق دعاء ومصحف كامل ${currentPerson.title} (${currentPerson.name})، نسألكم الدعاء له بالرحمة والمغفرة:\n${link}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+  }
+
+  // توليد الـ QR محلياً داخل الكارت (v39) حتى يُطبع ويُنزّل بجودة كاملة دون اعتماد على
+  // صورة خارجية — وعند غياب المكتبة نرجع لصورة خادم الـ QR كما كان
+  function generatePageQR(url) {
+    const box = document.getElementById("qrcode-box");
+    if (!box) return;
+    box.innerHTML = "";
+    if (window.QRCode) {
+      new window.QRCode(box, { text: url, width: 184, height: 184, colorDark: "#111111", colorLight: "#ffffff", correctLevel: window.QRCode.CorrectLevel.M });
+    } else {
+      box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(url)}" alt="QR Code" style="width:184px;height:184px;">`;
+    }
+  }
+
+  // تنزيل الكارت بالكامل صورة جاهزة للطباعة والمشاركة — نفس طريقة كارت العميل البرايفت
+  async function downloadPageCard() {
+    const card = document.getElementById("qrCardExport");
+    const btn = document.getElementById("btn-download-card");
+    if (!card || !window.html2canvas) { alert("تعذّر تجهيز الكارت الآن، حاول مرة أخرى بعد لحظات."); return; }
+    const oldTxt = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "⏳ جاري تجهيز الكارت للطباعة...";
+    try {
+      await document.fonts.ready;
+      const canvas = await window.html2canvas(card, { scale: 3, backgroundColor: "#ffffff", useCORS: true, logging: false });
+      const a = document.createElement("a");
+      a.download = "Sadaqah-Card-" + (currentPerson ? currentPerson.slug : "baqiyat") + ".png";
+      a.href = canvas.toDataURL("image/png", 1.0);
+      a.click();
+    } catch (err) {
+      alert("حدث خطأ أثناء تجهيز الصورة، حاول مرة أخرى.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldTxt;
+    }
+  }
+
+  function pageShareData() {
+    if (!currentPerson) return null;
+    const link = `${BASE_URL}/p/${encodeURIComponent(currentPerson.slug)}`;
+    const text = `صدقة جارية وتطبيق دعاء ومصحف كامل ${currentPerson.title} (${currentPerson.name})، نسألكم الدعاء له بالرحمة والمغفرة:`;
+    return { link, text };
+  }
+
+  // مشاركة عامة: قائمة مشاركة النظام نفسه — كل التطبيقات المتاحة على جهاز الزائر
+  function shareNative() {
+    const d = pageShareData();
+    if (!d) return;
+    if (navigator.share) {
+      navigator.share({ title: document.title, text: d.text, url: d.link }).catch(() => {});
+    } else {
+      fallbackCopy(d.link, "تم نسخ رابط الصدقة الجارية بنجاح! 🔗");
+    }
+  }
+
+  function shareFacebook() {
+    const d = pageShareData();
+    if (!d) return;
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(d.link)}`, '_blank');
+  }
+
+  function shareTelegram() {
+    const d = pageShareData();
+    if (!d) return;
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(d.link)}&text=${encodeURIComponent(d.text)}`, '_blank');
+  }
+
+  function shareX() {
+    const d = pageShareData();
+    if (!d) return;
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(d.text)}&url=${encodeURIComponent(d.link)}`, '_blank');
   }
 
   function copyLink() {
