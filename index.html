@@ -1519,7 +1519,7 @@
   const BASE_URL = "https://al-baqiyat.site";
 
   // ===== تحديث قسري عند تغيّر الإصدار: مسح الكاش القديم مرة واحدة تلقائياً =====
-  const APP_VERSION = "39";
+  const APP_VERSION = "40";
   (function enforceAppVersion() {
     let old = null;
     try { old = localStorage.getItem("app_ver"); } catch(e) {}
@@ -2147,6 +2147,11 @@
         { text: `اللهم بارك في ذرية (${person.name}) وأهله من بعده، واجعلهم له صدقة جارية وعملاً لا ينقطع، واجمعنا به في مستقر رحمتك.`, badge: "دعاء الأهل" }
       ];
     }
+
+    // إخفاء أدعية بطلب العميل لصفحات بعينها (بمعرّف الصفحة وشارة الدعاء) — لا يؤثر على أي صفحة أخرى
+    const HIDDEN_DUAS_BY_SLUG = { "ah716760": ["دعاء التكفير"] };
+    const hiddenBadges = HIDDEN_DUAS_BY_SLUG[person.slug] || [];
+    if (hiddenBadges.length) list = list.filter(item => !hiddenBadges.includes(item.badge));
 
     list.forEach((item, idx) => {
       const card = document.createElement("div");
