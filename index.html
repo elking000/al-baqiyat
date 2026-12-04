@@ -724,7 +724,7 @@
 
     /* زرار تصفير السبحة */
     .btn-tasbeeh-reset {
-      margin-top: 8px;
+      margin-top: 16px;
       width: 100%;
       padding: 10px;
       border-radius: 12px;
@@ -751,6 +751,9 @@
       transition: transform 0.1s;
     }
     .btn-reset-adhkar:active { transform: scale(0.97); }
+    /* حالة طلب التأكيد قبل التصفير (دوسة أولى تحذيرية) */
+    .btn-tasbeeh-reset.confirm-armed { background: #7f1d1d; border-color: #7f1d1d; color: #fff; }
+    .btn-reset-adhkar.confirm-armed { background: #7f1d1d; border-color: #7f1d1d; color: #fff; }
     .tasbeeh-display { transition: transform 0.18s ease; }
 
     /* شعار المنصة الرسمي */
@@ -1519,7 +1522,7 @@
   const BASE_URL = "https://al-baqiyat.site";
 
   // ===== تحديث قسري عند تغيّر الإصدار: مسح الكاش القديم مرة واحدة تلقائياً =====
-  const APP_VERSION = "40";
+  const APP_VERSION = "41";
   (function enforceAppVersion() {
     let old = null;
     try { old = localStorage.getItem("app_ver"); } catch(e) {}
@@ -2192,7 +2195,7 @@
   function renderAdhkarList(containerId, list, prefix) {
     const box = document.getElementById(containerId);
     if (!box) return;
-    box.innerHTML = `<button type="button" class="btn-reset-adhkar" onclick="resetAdhkarList('${prefix}')">↺ تصفير عدادات الأذكار</button>`;
+    box.innerHTML = `<button type="button" class="btn-reset-adhkar" onclick="resetAdhkarList(this, '${prefix}')">↺ تصفير عدادات الأذكار</button>`;
     list.forEach((item, idx) => {
       const card = document.createElement("div");
       card.className = "dua-card-box";
@@ -2208,7 +2211,20 @@
     });
   }
 
-  function resetAdhkarList(prefix) {
+  // تصفير عدادات الأذكار — بخطوتين زي السبحة: أول دوسة تأكيد، والتانية تنفيذ
+  function resetAdhkarList(btn, prefix) {
+    if (btn && !btn.classList.contains("confirm-armed")) {
+      btn.classList.add("confirm-armed");
+      btn.textContent = "⚠️ متأكد؟ دوس تاني للتصفير";
+      if (navigator.vibrate) navigator.vibrate(15);
+      setTimeout(() => {
+        if (document.body && document.body.contains(btn)) {
+          btn.classList.remove("confirm-armed");
+          btn.textContent = "↺ تصفير عدادات الأذكار";
+        }
+      }, 3500);
+      return;
+    }
     if (prefix === 'morning') renderAdhkarList('cat-morning', MORNING_ADHIKAR, 'morning');
     else if (prefix === 'evening') renderAdhkarList('cat-evening', EVENING_ADHIKAR, 'evening');
     if (navigator.vibrate) navigator.vibrate(30);
@@ -2259,6 +2275,7 @@
   }
 
   function changeDhikr(el, dhikrText) {
+    disarmTasbeehReset();
     document.querySelectorAll('.dhikr-pill').forEach(p => p.classList.remove('active'));
     el.classList.add('active');
     activeDhikrName = dhikrText;
@@ -2271,8 +2288,35 @@
     document.getElementById("tasbeeh-val").textContent = toArabicDigits(count);
   }
 
-  // تصفير عداد الذكر الحالي (ويُحفظ الصفر بنفس طريقة حفظ العداد)
+  // تصفير عداد الذكر الحالي — بخطوتين (طلب كينج 2026-12-04 من ملاحظة عميل):
+  // الزرار تحت زرار التسبيح مباشرة، فلمسة بالخطأ كانت بتصفّر العدّاد فوراً.
+  // أول دوسة تطلب تأكيداً («متأكد؟ دوس تاني»)، والتانية بس هي اللي بتنفّذ.
+  let tasbeehResetArmed = false;
+  let tasbeehResetTimer = null;
+  function disarmTasbeehReset() {
+    tasbeehResetArmed = false;
+    if (tasbeehResetTimer) { clearTimeout(tasbeehResetTimer); tasbeehResetTimer = null; }
+    const btn = document.getElementById("btn-tasbeeh-reset");
+    if (btn) {
+      btn.textContent = "↺ تصفير العداد";
+      btn.classList.remove("confirm-armed");
+    }
+  }
   function resetTasbeeh() {
+    const btn = document.getElementById("btn-tasbeeh-reset");
+    if (!tasbeehResetArmed) {
+      tasbeehResetArmed = true;
+      if (btn) {
+        btn.textContent = "⚠️ متأكد؟ دوس تاني للتصفير";
+        btn.classList.add("confirm-armed");
+      }
+      if (navigator.vibrate) navigator.vibrate(15);
+      tasbeehResetTimer = setTimeout(disarmTasbeehReset, 3500);
+      return;
+    }
+    tasbeehResetArmed = false;
+    if (tasbeehResetTimer) { clearTimeout(tasbeehResetTimer); tasbeehResetTimer = null; }
+    if (btn) btn.classList.remove("confirm-armed");
     tasbeehStore[activeDhikrName] = 0;
     if (Object.prototype.hasOwnProperty.call(tasbeehStore, "total")) tasbeehStore["total"] = 0;
     if (Object.prototype.hasOwnProperty.call(tasbeehStore, "__total")) tasbeehStore["__total"] = 0;
@@ -2280,7 +2324,6 @@
     try {
       localStorage.setItem(tasbeehStorageKey, JSON.stringify(tasbeehStore));
     } catch(e) {}
-    const btn = document.getElementById("btn-tasbeeh-reset");
     if (btn) {
       const oldTxt = "↺ تصفير العداد";
       btn.textContent = "تم التصفير ✓";

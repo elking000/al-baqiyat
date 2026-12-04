@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baqiyat-v40';
+const CACHE_NAME = 'baqiyat-v41';
 const RUNTIME_CACHE = 'baqiyat-runtime-v12';
 const PRECACHE = [
   '/',
