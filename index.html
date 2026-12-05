@@ -1811,7 +1811,8 @@
             death_date: c[4] ? (c[4].f || c[4].v || "") : "",
             custom_dua: c[7] ? String(c[7].v || c[7].f || "") : "اللهم اجعل عن يمينه نوراً وعن شماله نوراً وافسح له في قبره",
             status: c[5] ? String(c[5].v || c[5].f || "").trim().toLowerCase() : "",
-            country: c[13] ? String(c[13].v || c[13].f || "").trim().toUpperCase() : ""
+            country: c[13] ? String(c[13].v || c[13].f || "").trim().toUpperCase() : "",
+            world_open: c[14] ? geoWorldOpenFlag(c[14].v || c[14].f || "") : false
           };
           break;
         }
@@ -1869,17 +1870,22 @@
     return m && m[1] ? ("https://lh3.googleusercontent.com/d/" + m[1]) : url;
   }
 
-  // === GEO v42 START ===
+  // === GEO v43 START ===
   // التسعير والفتح الجغرافي للصفحات الجديدة فقط (التي لها دولة في عمود N بالشيت).
-  // الصفحات القديمة (دولة فارغة) لا يمسها أي قيد. الفئات متراكمة: كل فئة تفتح
-  // بلدها وكل البلاد الأرخص منها، ومصر (الأساس) متاحة في كل الفئات.
-  const GEO_RANK = { EG: 1, LY: 2, SA: 3 };
+  // الصفحات القديمة (دولة فارغة) لا يمسها أي قيد.
+  // قاعدة الفتح (قرار كريم 2026-12-05): أي صفحة غير مصرية تفتح في كل الدول،
+  // والصفحة المصرية تفتح في مصر فقط — ما لم يُفعَّل لها «فتح عالمي» بكتابة
+  // open في عمود O بالشيت.
   const GEO_PRICES = { EG: "160 جنيه", LY: "32 دينار (يعادل 260 جنيه)", SA: "35 ريال (يعادل 500 جنيه)" };
-  function geoRankOf(cc) { if (!cc) return 0; return GEO_RANK[cc] || 3; }
-  function geoAllowed(pageCountry, visitorCc) {
-    if (!pageCountry) return true;   // صفحة قديمة: بلا قيد
-    if (!visitorCc) return true;     // تعذّر كشف دولة الزائر: لا نحجب أحداً
-    return geoRankOf(visitorCc) <= geoRankOf(pageCountry);
+  function geoWorldOpenFlag(v) {
+    return ["open", "on", "done", "yes", "1", "true", "✓"].indexOf(String(v || "").trim().toLowerCase()) >= 0;
+  }
+  function geoAllowed(pageCountry, visitorCc, worldOpen) {
+    if (!pageCountry) return true;         // صفحة قديمة: بلا قيد
+    if (worldOpen) return true;            // فتح عالمي مفعّل من الشيت
+    if (pageCountry !== "EG") return true; // غير مصرية: تفتح في كل مكان
+    if (!visitorCc) return true;           // تعذّر كشف دولة الزائر: لا نحجب أحداً
+    return visitorCc === "EG";             // مصرية: مصر فقط
   }
   function geoPriceLabel(visitorCc) { return GEO_PRICES[visitorCc] || null; }
   let _visitorCcPromise = null;
@@ -1915,7 +1921,7 @@
     block.style.display = "block";
     document.body.style.overflow = "hidden";
   }
-  // === GEO v42 END ===
+  // === GEO v43 END ===
 
   // شاشة قفل المعاينة (تصميم ورقة المزايا): تملأ زرار الواتساب ودعاء الختام حسب نوع الصفحة
   function showPreviewLock(person) {
@@ -1968,7 +1974,7 @@
     // بوابة جغرافية للصفحات الجديدة المفعّلة (v42): دولة الزائر مقابل فئة الصفحة
     if (person && person.country && person.status !== "preview" && !person.__geoChecked) {
       person.__geoChecked = true;
-      detectVisitorCountry_().then(cc => { if (!geoAllowed(person.country, cc)) showGeoBlock_(person); }).catch(() => {});
+      detectVisitorCountry_().then(cc => { if (!geoAllowed(person.country, cc, person.world_open)) showGeoBlock_(person); }).catch(() => {});
     }
     try {
       currentPerson = person;
