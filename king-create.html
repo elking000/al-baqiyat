@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>إنشاء صفحة لعميل | الباقيات — خاص</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #F3EFE6; color: #1c2b27; padding: 18px 14px 40px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .head { text-align: center; margin-bottom: 14px; }
+  .head img { width: 62px; height: 62px; border-radius: 50%; box-shadow: 0 4px 14px rgba(197,160,89,.4); }
+  .head h1 { font-size: 21px; margin: 8px 0 2px; color: #0E2A23; }
+  .head p { margin: 0; font-size: 12.5px; color: #6b7a75; }
+  .card { background: #FDFBF5; border: 1px solid #E8DFC8; border-radius: 18px; padding: 16px; box-shadow: 0 8px 24px rgba(14,42,35,.08); }
+  label { display: block; font-size: 13px; font-weight: 800; color: #45554f; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input[type="text"], input[type="tel"], input[type="password"], input[type="date"], select, textarea {
+    width: 100%; padding: 11px 12px; border: 1.5px solid #D8C690; border-radius: 12px; font-size: 14.5px; background: #fff; color: #1c2b27; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #C5A059; }
+  .pills { display: flex; gap: 8px; }
+  .pill { flex: 1; padding: 10px; border-radius: 12px; border: 1.5px solid #D8C690; background: #fff; font-size: 14px; font-weight: 800; cursor: pointer; color: #45554f; font-family: inherit; }
+  .pill.active { background: #0E2A23; color: #F5D67B; border-color: #0E2A23; }
+  .photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .photo { border: 2px solid transparent; border-radius: 12px; overflow: hidden; cursor: pointer; background: none; padding: 0; font-family: inherit; }
+  .photo img { width: 100%; height: 58px; object-fit: cover; display: block; }
+  .photo span { display: block; font-size: 11px; font-weight: 700; padding: 4px 0; color: #45554f; }
+  .photo.active { border-color: #C5A059; }
+  .country-box { background: #FDF6E3; border: 1.5px solid #E8C87A; border-radius: 14px; padding: 12px; }
+  .country-box label { margin-top: 0; color: #7A5B12; }
+  .status-row { display: flex; gap: 8px; }
+  .status-opt { flex: 1; border: 1.5px solid #D8C690; border-radius: 12px; padding: 10px; cursor: pointer; background: #fff; font-size: 13.5px; font-weight: 700; text-align: center; }
+  .status-opt.active { border-color: #0E2A23; background: #EAF3EE; }
+  .status-opt small { display: block; font-weight: 400; color: #6b7a75; font-size: 11.5px; margin-top: 3px; line-height: 1.7; }
+  .submit { width: 100%; margin-top: 18px; background: #0E2A23; color: #F5D67B; border: none; border-radius: 14px; padding: 15px; font-size: 16.5px; font-weight: 900; cursor: pointer; font-family: inherit; }
+  .submit:disabled { opacity: .55; }
+  .hint { font-size: 11.5px; color: #8a968f; margin-top: 5px; line-height: 1.8; }
+  #success { display: none; text-align: center; }
+  #success .link { background: #F4F7F5; border: 1.5px dashed #C5A059; border-radius: 12px; padding: 11px; font-size: 13.5px; font-weight: 700; color: #0E2A23; word-break: break-all; }
+  #success .meta { font-size: 13px; color: #45554f; line-height: 2; }
+  .btn2 { display: inline-block; margin-top: 10px; background: #25D366; color: #fff; border: none; border-radius: 12px; padding: 11px 20px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; text-decoration: none; }
+  .btn3 { display: inline-block; margin-top: 10px; background: none; color: #45554f; border: 1.5px solid #D8C690; border-radius: 12px; padding: 10px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <img src="/logo.png" alt="الباقيات">
+    <h1>إنشاء صفحة لعميل</h1>
+    <p>صفحة خاصة بكريم فقط — الإنشاء اليدوي مع اختيار الدولة والحالة</p>
+  </div>
+
+  <div class="card" id="form-card">
+    <label for="k-pin">الكود السري</label>
+    <input type="password" id="k-pin" placeholder="الكود اللي اتفقنا عليه" autocomplete="off">
+    <p class="hint">بيتكتب مرة واحدة وبيتحفظ على جهازك.</p>
+
+    <label>نوع الصفحة</label>
+    <div class="pills">
+      <button type="button" class="pill active" data-t="male" onclick="setType('male')">متوفى</button>
+      <button type="button" class="pill" data-t="female" onclick="setType('female')">متوفية</button>
+      <button type="button" class="pill" data-t="group" onclick="setType('group')">مجموعة</button>
+    </div>
+
+    <label for="k-name">اسم المتوفى (أو الأسماء)</label>
+    <input type="text" id="k-name" placeholder="مثال: الحاج محمد أحمد علي">
+
+    <label for="k-date">تاريخ الوفاة (اختياري)</label>
+    <input type="date" id="k-date">
+
+    <label>صورة المتوفى</label>
+    <div class="photos">
+      <button type="button" class="photo active" data-ready="1" onclick="selReady(1, this)"><img src="/assets/default-1.jpg" alt=""><span>مسجد</span></button>
+      <button type="button" class="photo" data-ready="2" onclick="selReady(2, this)"><img src="/assets/default-2.jpg" alt=""><span>ورود</span></button>
+      <button type="button" class="photo" data-ready="3" onclick="selReady(3, this)"><img src="/assets/default-3.jpg" alt=""><span>حديقة</span></button>
+      <button type="button" class="photo" id="up-tile" onclick="document.getElementById('k-file').click()"><img id="up-thumb" src="/assets/default-1.jpg" alt="" style="opacity:.35"><span>ارفع صورة</span></button>
+    </div>
+    <input type="file" id="k-file" accept="image/*" style="display:none" onchange="onPhoto(this)">
+
+    <label for="k-dua">الدعاء الظاهر على الصفحة</label>
+    <select id="k-dua" onchange="onDuaSel()"></select>
+    <textarea id="k-dua-custom" rows="2" placeholder="اكتب الدعاء الخاص هنا..." style="display:none; margin-top:8px;"></textarea>
+
+    <div class="country-box" style="margin-top:16px;">
+      <label for="k-country">دولة العميل (بتحدد السعر والفتح الجغرافي)</label>
+      <select id="k-country">
+        <option value="EG">مصر — 160 جنيه</option>
+        <option value="LY">ليبيا — 32 دينار (260 جنيه)</option>
+        <option value="SA">السعودية — 35 ريال (500 جنيه)</option>
+        <option value="OTHER">دولة أخرى</option>
+      </select>
+      <label style="margin-top:12px;">حالة الصفحة</label>
+      <div class="status-row">
+        <div class="status-opt active" id="st-preview" onclick="setStatus('preview')">معاينة<small>التفعيل بعد الدفع كالمعتاد</small></div>
+        <div class="status-opt" id="st-active" onclick="setStatus('active')">مفعّلة فوراً<small>لو العميل دفع خلاص</small></div>
+      </div>
+    </div>
+
+    <label for="k-phone">رقم واتساب العميل (اختياري — لزرار «راسل العميل»)</label>
+    <input type="tel" id="k-phone" placeholder="01xxxxxxxxx أو +218..." dir="ltr" style="text-align:right">
+
+    <button type="button" class="submit" id="k-submit" onclick="submitPage()">إنشاء الصفحة</button>
+  </div>
+
+  <div class="card" id="success">
+    <div style="font-size:38px;">✅</div>
+    <h3 style="margin:6px 0; color:#0E2A23;">تم إنشاء الصفحة</h3>
+    <div class="link" id="s-link" dir="ltr"></div>
+    <p class="meta" id="s-meta"></p>
+    <p class="meta" id="s-status" style="color:#6b7a75; font-size:12px;"></p>
+    <button type="button" class="btn2" onclick="copyLink()">نسخ اللينك</button>
+    <a class="btn2" id="s-open" href="#" target="_blank" style="background:#0E2A23;">فتح الصفحة</a>
+    <br>
+    <button type="button" class="btn3" onclick="location.reload()">إنشاء صفحة أخرى</button>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_BASE = "https://script.google.com/macros/s/AKfycbyX2FzA161MS6YL-VxCAe1ja5MyyO_M-x3Q8NUylB_eJcWE0HbDpDpJ08uvz51xcMJTfg/exec";
+  const SHEET_ID = "1lm-t74RuBaR7q3-9-yF74LhaYRlByr0oywvaPQ9B1Gk";
+  const BASE_URL = "https://al-baqiyat.site";
+  const DUA_PRESETS = {
+    male: [
+      "اللهم اغفر له وارحمه وعافه واعف عنه وأكرم نزله ووسع مدخله واغسله بالماء والثلج والبرد",
+      "اللهم اجعل قبره روضة من رياض الجنة ولا تجعله حفرة من حفر النار",
+      "اللهم أنر قبره وافسح له فيه مد بصره واجعله في الفردوس الأعلى من الجنة",
+      "اللهم يمّن كتابه ويسّر حسابه وثقّل بالحسنات ميزانه وثبّت على الصراط أقدامه"
+    ],
+    female: [
+      "اللهم اغفر لها وارحمها وعافها واعف عنها وأكرم نزلها ووسع مدخلها واغسلها بالماء والثلج والبرد",
+      "اللهم اجعل قبرها روضة من رياض الجنة ولا تجعله حفرة من حفر النار",
+      "اللهم أنر قبرها وافسح لها فيه مد بصرها واجعلها في الفردوس الأعلى من الجنة",
+      "اللهم يمّن كتابها ويسّر حسابها وثقّل بالحسنات ميزانها وثبّت على الصراط أقدامها"
+    ],
+    group: [
+      "اللهم اغفر لهم وارحمهم وعافهم واعف عنهم وأكرم نزلهم ووسع مدخلهم واغسلهم بالماء والثلج والبرد",
+      "اللهم اجعل قبورهم رياضاً من رياض الجنة ولا تجعلها حفراً من حفر النار",
+      "اللهم أنر قبورهم وافسح لهم فيها واجعلهم في الفردوس الأعلى من الجنة",
+      "اللهم يمّن كتبهم ويسّر حسابهم وثقّل بالحسنات موازينهم وثبّت على الصراط أقدامهم"
+    ]
+  };
+  const COUNTRY_NAMES = { EG: "مصر", LY: "ليبيا", SA: "السعودية", OTHER: "دولة أخرى" };
+
+  let kType = "male", kStatus = "preview", photoMode = "ready", readyPhoto = BASE_URL + "/assets/default-1.jpg", photoB64 = "";
+  let createdLink = "";
+
+  const pinEl = document.getElementById("k-pin");
+  try { pinEl.value = localStorage.getItem("king_create_pin") || ""; } catch (e) {}
+
+  function setType(t) {
+    kType = t;
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.t === t));
+    fillDuas();
+  }
+  function setStatus(s) {
+    kStatus = s;
+    document.getElementById("st-preview").classList.toggle("active", s === "preview");
+    document.getElementById("st-active").classList.toggle("active", s === "active");
+  }
+  function fillDuas() {
+    const sel = document.getElementById("k-dua");
+    sel.innerHTML = "";
+    const def = document.createElement("option");
+    def.value = ""; def.textContent = "الدعاء الافتراضي للمنصة";
+    sel.appendChild(def);
+    DUA_PRESETS[kType].forEach(d => {
+      const o = document.createElement("option");
+      o.value = d; o.textContent = d.length > 60 ? d.slice(0, 60) + "..." : d;
+      sel.appendChild(o);
+    });
+    const cust = document.createElement("option");
+    cust.value = "__custom__"; cust.textContent = "أكتب دعاءً خاصاً";
+    sel.appendChild(cust);
+    document.getElementById("k-dua-custom").style.display = "none";
+  }
+  function onDuaSel() {
+    document.getElementById("k-dua-custom").style.display = document.getElementById("k-dua").value === "__custom__" ? "block" : "none";
+  }
+  function selReady(n, el) {
+    photoMode = "ready";
+    readyPhoto = BASE_URL + "/assets/default-" + n + ".jpg";
+    document.querySelectorAll(".photo").forEach(p => p.classList.remove("active"));
+    el.classList.add("active");
+  }
+  function onPhoto(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = function() {
+      try {
+        const maxDim = 1000;
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.round(w * scale); h = Math.round(h * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        photoB64 = dataUrl.split(",")[1];
+        photoMode = "upload";
+        const thumb = document.getElementById("up-thumb");
+        thumb.src = dataUrl; thumb.style.opacity = "1";
+        document.querySelectorAll(".photo").forEach(p => p.classList.remove("active"));
+        document.getElementById("up-tile").classList.add("active");
+      } catch (e) {}
+      URL.revokeObjectURL(img.src);
+    };
+    img.src = URL.createObjectURL(file);
+  }
+  function makeSlug(name) {
+    const AR2EN = { "ا": "a", "أ": "a", "إ": "e", "آ": "a", "ب": "b", "ت": "t", "ث": "s", "ج": "g", "ح": "h", "خ": "kh", "د": "d", "ذ": "z", "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a", "غ": "gh", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "و": "w", "ي": "y", "ة": "a", "ى": "a", "ؤ": "w", "ئ": "y" };
+    const letters = (name || "").replace(/[^a-zA-Z\u0621-\u064A]/g, "");
+    let initials = "";
+    const L1 = letters.charAt(0), L2 = letters.charAt(1);
+    if (L1) initials += /[a-zA-Z]/.test(L1) ? L1.toLowerCase() : (AR2EN[L1] || "");
+    if (L2) initials += /[a-zA-Z]/.test(L2) ? L2.toLowerCase() : (L2 === "و" ? "o" : (AR2EN[L2] || ""));
+    let slug = initials;
+    const need = initials ? 6 : 8;
+    for (let i = 0; i < need; i++) slug += Math.floor(Math.random() * 10);
+    return slug;
+  }
+  function submitPage() {
+    const pin = pinEl.value.trim();
+    const name = document.getElementById("k-name").value.trim();
+    if (!pin) { alert("اكتب الكود السري الأول"); return; }
+    if (name.length < 3) { alert("اكتب اسم المتوفى كاملاً"); return; }
+    try { localStorage.setItem("king_create_pin", pin); } catch (e) {}
+
+    const sel = document.getElementById("k-dua");
+    const dua = sel.value === "__custom__" ? document.getElementById("k-dua-custom").value.trim() : sel.value;
+    const country = document.getElementById("k-country").value;
+    const slug = makeSlug(name);
+    const payload = {
+      action: "admin_create",
+      key: pin,
+      name: name,
+      type: kType,
+      death_date: document.getElementById("k-date").value || "",
+      custom_dua: dua,
+      phone: document.getElementById("k-phone").value.replace(/[^\d]/g, ""),
+      country: country,
+      status: kStatus,
+      slug: slug
+    };
+    if (photoMode === "upload" && photoB64) { payload.photoBase64 = photoB64; payload.photoMime = "image/jpeg"; }
+    else payload.photoUrl = readyPhoto;
+
+    const btn = document.getElementById("k-submit");
+    btn.disabled = true;
+    btn.textContent = "جارٍ إنشاء الصفحة...";
+
+    fetch(SCRIPT_BASE, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) })
+      .catch(() => {})
+      .finally(() => {
+        createdLink = BASE_URL + "/p/" + encodeURIComponent(slug);
+        document.getElementById("form-card").style.display = "none";
+        const s = document.getElementById("success");
+        s.style.display = "block";
+        document.getElementById("s-link").textContent = createdLink;
+        document.getElementById("s-open").href = createdLink;
+        document.getElementById("s-meta").textContent = "الدولة: " + COUNTRY_NAMES[country] + " — الحالة: " + (kStatus === "active" ? "مفعّلة فوراً" : "معاينة (التفعيل بعد الدفع)");
+        document.getElementById("s-status").textContent = "جارٍ التأكد من ظهورها في الشيت...";
+        window.scrollTo(0, 0);
+        confirmSlug(slug, 0);
+      });
+  }
+  function confirmSlug(slug, attempt) {
+    if (attempt > 3) {
+      document.getElementById("s-status").textContent = "اللينك جاهز — لو الصفحة لم تظهر فوراً فهي تحتاج ثواني قليلة.";
+      return;
+    }
+    setTimeout(() => {
+      window.handleKingConfirm = function(res) {
+        let found = false;
+        try {
+          const rows = (res && res.table && res.table.rows) || [];
+          for (let i = 0; i < rows.length; i++) {
+            const c = rows[i].c;
+            if (c && c[0] && String(c[0].v || c[0].f || "").trim().toLowerCase() === slug) { found = true; break; }
+          }
+        } catch (e) {}
+        if (found) document.getElementById("s-status").textContent = "✅ ظهرت في الشيت — الصفحة جاهزة للمشاركة.";
+        else confirmSlug(slug, attempt + 1);
+      };
+      const s = document.createElement("script");
+      s.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=responseHandler:handleKingConfirm&headers=1&_=" + Date.now();
+      s.onerror = function() { confirmSlug(slug, attempt + 1); };
+      document.body.appendChild(s);
+    }, attempt === 0 ? 5000 : 7000);
+  }
+  function copyLink() {
+    if (!createdLink) return;
+    if (navigator.clipboard) navigator.clipboard.writeText(createdLink).then(() => alert("تم نسخ اللينك ✅")).catch(() => {});
+  }
+  fillDuas();
+</script>
+</body>
+</html>

@@ -939,6 +939,12 @@
     #preview-lock .pl-wa { display: block; margin-top: 14px; background: #25D366; color: #fff; font-size: 16.5px; font-weight: 900; text-decoration: none; border-radius: 14px; padding: 14px; box-shadow: 0 8px 22px rgba(37,211,102,.35); }
     #preview-lock .pl-sample { display: inline-block; margin-top: 13px; color: #0E2A23; font-size: 13.5px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
     #preview-lock .pl-dua { margin: 12px 0 0; font-size: 12.5px; color: #8a6d1f; line-height: 1.9; }
+    #geo-block { position: fixed; inset: 0; z-index: 4000; display: none; background: #FDFBF5; color: #1c2b27; text-align: center; padding: 52px 24px; overflow-y: auto; }
+    #geo-block .gb-logo { width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 6px 18px rgba(197, 160, 89, 0.35); }
+    #geo-block h3 { color: #0E2A23; font-size: 21px; font-weight: 900; margin: 16px 0 8px; }
+    #geo-block p { font-size: 14.5px; line-height: 2.1; color: #45554f; max-width: 430px; margin: 0 auto; }
+    #geo-block .gb-wa { display: block; max-width: 340px; margin: 22px auto 0; background: #25D366; color: #fff; font-size: 16.5px; font-weight: 900; text-decoration: none; border-radius: 14px; padding: 14px; box-shadow: 0 8px 22px rgba(37,211,102,.35); }
+    #geo-block .gb-dua { margin-top: 18px; font-size: 13px; color: #8a6d1f; }
 
     /* كارت المشاركة والـ QR */
     .qr-showcase { background: #FFF; border: 1px solid var(--card-border); border-radius: 20px; padding: 20px 14px; text-align: center; margin-bottom: 12px; }
@@ -1111,13 +1117,22 @@
         <div>السبحة والأدعية</div>
         <div>دفتر العزاء</div>
       </div>
-      <div class="pl-pricerow"><span class="lbl">قيمة التفعيل</span><span class="val">160 جنيه</span></div>
+      <div class="pl-pricerow"><span class="lbl">قيمة التفعيل</span><span class="val" id="pl-price">160 جنيه</span></div>
       <div class="pl-numrow"><span class="who">فودافون كاش</span><span class="num" dir="ltr">01092562271</span><button type="button" class="copy-num" onclick="copyPayNum('01092562271', this)">نسخ</button></div>
       <div class="pl-numrow"><span class="who">إنستا باي</span><span class="num" dir="ltr">01229385401</span><button type="button" class="copy-num" onclick="copyPayNum('01229385401', this)">نسخ</button></div>
       <a id="pl-wa" class="pl-wa" href="#" target="_blank">تفعيل الصفحة عبر واتساب 📲</a>
       <a class="pl-sample" href="https://al-baqiyat.site/p/silman-eiad" target="_blank">شاهد نموذجاً حياً لصفحة مفعّلة</a>
       <p class="pl-dua" id="pl-dua">رحمه الله رحمةً واسعة وأسكنه فسيح جناته 🤍</p>
     </div>
+  </div>
+
+  <!-- حظر جغرافي للصفحات الجديدة (v42): التفعيل يشمل دولاً محددة حسب فئته -->
+  <div id="geo-block">
+    <img src="/logo.png" alt="منصة الباقيات" class="gb-logo">
+    <h3>هذه الصفحة غير متاحة في دولتك</h3>
+    <p>تفعيل هذه الصفحة يشمل دولاً محددة، والدولة التي تتصفح منها الآن ليست من بينها. لفتح الصفحة في دولتك أو للاستفسار عن التفعيل، تواصل معنا عبر واتساب وسنساعدك.</p>
+    <a id="gb-wa" class="gb-wa" href="#" target="_blank">تواصل عبر واتساب</a>
+    <p class="gb-dua">رحم الله موتانا وموتاكم رحمةً واسعة</p>
   </div>
 
   <!-- نموذج إنشاء صفحة صدقة جارية (خدمة ذاتية) -->
@@ -1181,7 +1196,7 @@
       </div>
       <div style="background:#FDF6E3; border:1px solid #E8C87A; border-radius:14px; padding:12px; margin-top:14px; text-align:right;">
         <strong style="color:#7A5B12;">لتفعيل الصفحة نهائياً وفتحها بكل مزاياها:</strong>
-        <p style="font-size:13px; line-height:2; margin:6px 0;">حوّل <strong>160 جنيه</strong> على فودافون كاش: <strong dir="ltr">01092562271</strong> <button type="button" class="copy-num" onclick="copyPayNum('01092562271', this)">نسخ</button><br>أو إنستا باي: <strong dir="ltr">01229385401</strong> <button type="button" class="copy-num" onclick="copyPayNum('01229385401', this)">نسخ</button><br>ثم ابعت صورة التحويل واتساب وسنفعّل صفحتك فوراً.</p>
+        <p style="font-size:13px; line-height:2; margin:6px 0;">حوّل <strong id="cs-amount">160 جنيه</strong> على فودافون كاش: <strong dir="ltr">01092562271</strong> <button type="button" class="copy-num" onclick="copyPayNum('01092562271', this)">نسخ</button><br>أو إنستا باي: <strong dir="ltr">01229385401</strong> <button type="button" class="copy-num" onclick="copyPayNum('01229385401', this)">نسخ</button><br>ثم ابعت صورة التحويل واتساب وسنفعّل صفحتك فوراً.</p>
         <a id="cs-wa" href="#" target="_blank" class="btn-main-action" style="text-decoration:none; background:#25D366;">إرسال تأكيد الدفع واتساب 📲</a>
       </div>
     </div>
@@ -1795,7 +1810,8 @@
             photo: c[3] ? fixDriveUrl(String(c[3].v || c[3].f || "")) : "",
             death_date: c[4] ? (c[4].f || c[4].v || "") : "",
             custom_dua: c[7] ? String(c[7].v || c[7].f || "") : "اللهم اجعل عن يمينه نوراً وعن شماله نوراً وافسح له في قبره",
-            status: c[5] ? String(c[5].v || c[5].f || "").trim().toLowerCase() : ""
+            status: c[5] ? String(c[5].v || c[5].f || "").trim().toLowerCase() : "",
+            country: c[13] ? String(c[13].v || c[13].f || "").trim().toUpperCase() : ""
           };
           break;
         }
@@ -1853,6 +1869,54 @@
     return m && m[1] ? ("https://lh3.googleusercontent.com/d/" + m[1]) : url;
   }
 
+  // === GEO v42 START ===
+  // التسعير والفتح الجغرافي للصفحات الجديدة فقط (التي لها دولة في عمود N بالشيت).
+  // الصفحات القديمة (دولة فارغة) لا يمسها أي قيد. الفئات متراكمة: كل فئة تفتح
+  // بلدها وكل البلاد الأرخص منها، ومصر (الأساس) متاحة في كل الفئات.
+  const GEO_RANK = { EG: 1, LY: 2, SA: 3 };
+  const GEO_PRICES = { EG: "160 جنيه", LY: "32 دينار (يعادل 260 جنيه)", SA: "35 ريال (يعادل 500 جنيه)" };
+  function geoRankOf(cc) { if (!cc) return 0; return GEO_RANK[cc] || 3; }
+  function geoAllowed(pageCountry, visitorCc) {
+    if (!pageCountry) return true;   // صفحة قديمة: بلا قيد
+    if (!visitorCc) return true;     // تعذّر كشف دولة الزائر: لا نحجب أحداً
+    return geoRankOf(visitorCc) <= geoRankOf(pageCountry);
+  }
+  function geoPriceLabel(visitorCc) { return GEO_PRICES[visitorCc] || null; }
+  let _visitorCcPromise = null;
+  function detectVisitorCountry_() {
+    if (_visitorCcPromise) return _visitorCcPromise;
+    try {
+      const cached = sessionStorage.getItem("visitor_cc");
+      if (cached) { _visitorCcPromise = Promise.resolve(cached === "null" ? null : cached); return _visitorCcPromise; }
+    } catch (e) {}
+    const grab = (url, pick) => new Promise((resolve) => {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 2600);
+      fetch(url, { signal: ctl.signal }).then(r => r.json()).then(j => { clearTimeout(t); resolve(pick(j) || null); }).catch(() => { clearTimeout(t); resolve(null); });
+    });
+    _visitorCcPromise = grab("https://ipwho.is/", j => (j && j.success !== false) ? j.country_code : null)
+      .then(cc => cc || grab("https://ipapi.co/json/", j => j && j.country_code))
+      .then(cc => {
+        const v = cc ? String(cc).toUpperCase() : null;
+        try { sessionStorage.setItem("visitor_cc", v || "null"); } catch (e) {}
+        return v;
+      });
+    return _visitorCcPromise;
+  }
+  function showGeoBlock_(person) {
+    const block = document.getElementById("geo-block");
+    if (!block) return;
+    const pageUrl = BASE_URL + "/p/" + encodeURIComponent(person.slug || "");
+    const wa = document.getElementById("gb-wa");
+    if (wa) wa.href = "https://wa.me/201092562271?text=" + encodeURIComponent("السلام عليكم، بحاول أفتح صفحة صدقة جارية لكنها غير متاحة في دولتي:\n" + pageUrl);
+    try { if (typeof stopRadioCompletely === "function") stopRadioCompletely(); } catch (e) {}
+    const loader = document.getElementById("loader");
+    if (loader) loader.style.display = "none";
+    block.style.display = "block";
+    document.body.style.overflow = "hidden";
+  }
+  // === GEO v42 END ===
+
   // شاشة قفل المعاينة (تصميم ورقة المزايا): تملأ زرار الواتساب ودعاء الختام حسب نوع الصفحة
   function showPreviewLock(person) {
     const lock = document.getElementById("preview-lock");
@@ -1860,6 +1924,13 @@
     const pageUrl = BASE_URL + "/p/" + encodeURIComponent(person.slug || "");
     const wa = document.getElementById("pl-wa");
     if (wa) wa.href = "https://wa.me/201092562271?text=" + encodeURIComponent("محتاج أفعّل الصفحة، ممكن أرقام التحويل؟\n" + pageUrl);
+    // سعر التفعيل حسب دولة الزائر — للصفحات الجديدة فقط (v42)
+    if (person.country) {
+      detectVisitorCountry_().then(cc => {
+        const priceEl = document.getElementById("pl-price");
+        if (priceEl) priceEl.textContent = geoPriceLabel(cc) || "تواصل واتساب لمعرفة السعر";
+      }).catch(() => {});
+    }
     const duaEl = document.getElementById("pl-dua");
     if (duaEl && person.title) {
       if (person.title.includes("لهم")) duaEl.textContent = "رحمهم الله رحمةً واسعة وأسكنهم فسيح جناته 🤍";
@@ -1894,6 +1965,11 @@
   }
 
   function buildMemorialUI(person) {
+    // بوابة جغرافية للصفحات الجديدة المفعّلة (v42): دولة الزائر مقابل فئة الصفحة
+    if (person && person.country && person.status !== "preview" && !person.__geoChecked) {
+      person.__geoChecked = true;
+      detectVisitorCountry_().then(cc => { if (!geoAllowed(person.country, cc)) showGeoBlock_(person); }).catch(() => {});
+    }
     try {
       currentPerson = person;
       document.title = `صدقة جارية لروح ${person.name} | الباقيات`;
@@ -3549,7 +3625,7 @@
     window.open("https://api.whatsapp.com/send?phone=201092562271&text=" + text, "_blank");
   }
 
-  function submitCreatePage() {
+  async function submitCreatePage() {
     const name = document.getElementById("cr-name").value.trim();
     const phoneDigits = document.getElementById("cr-phone").value.replace(/[^\d]/g, "");
     if (name.length < 3) { alert("يرجى كتابة اسم المتوفى كاملاً 🤍"); return; }
@@ -3584,6 +3660,10 @@
     if (crPhotoMode === "upload" && crPhotoBase64) { payload.photoBase64 = crPhotoBase64; payload.photoMime = "image/jpeg"; }
     else payload.photoUrl = crReadyPhoto;
 
+    // دولة المنشئ من الـ IP (v42): تُختم في عمود الدولة وتحدد فئة الصفحة وسعرها
+    const crCountry = (await detectVisitorCountry_().catch(() => null)) || "";
+    payload.country = crCountry;
+
     const btn = document.getElementById("cr-submit");
     btn.disabled = true;
     btn.textContent = "جارٍ إنشاء صفحتك... ⏳";
@@ -3596,7 +3676,10 @@
         document.getElementById("create-success").style.display = "block";
         document.getElementById("cs-link").textContent = createdPageLink;
         document.getElementById("cs-open").href = createdPageLink;
-        const waText = encodeURIComponent("السلام عليكم، أنشأت صفحة صدقة جارية باسم (" + name + ") ولينكها: " + createdPageLink + " — وقمت بتحويل 160 جنيه، برجاء تفعيل الصفحة 🤍");
+        const priceLbl = geoPriceLabel(crCountry);
+        const amtEl = document.getElementById("cs-amount");
+        if (amtEl && priceLbl) amtEl.textContent = priceLbl;
+        const waText = encodeURIComponent("السلام عليكم، أنشأت صفحة صدقة جارية باسم (" + name + ") ولينكها: " + createdPageLink + (priceLbl ? " — وقمت بتحويل " + priceLbl : " — برجاء إفادتي بسعر التفعيل لبلدي") + "، برجاء تفعيل الصفحة 🤍");
         document.getElementById("cs-wa").href = "https://api.whatsapp.com/send?phone=201092562271&text=" + waText;
         window.scrollTo(0, 0);
         confirmCreatedPage(name, phoneDigits, slug, 0);
