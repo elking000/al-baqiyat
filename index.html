@@ -1876,7 +1876,7 @@
   // قاعدة الفتح (قرار كريم 2026-12-05): أي صفحة غير مصرية تفتح في كل الدول،
   // والصفحة المصرية تفتح في مصر فقط — ما لم يُفعَّل لها «فتح عالمي» بكتابة
   // open في عمود O بالشيت.
-  const GEO_PRICES = { EG: "160 جنيه", LY: "32 دينار (يعادل 260 جنيه)", SA: "35 ريال (يعادل 500 جنيه)" };
+  const GEO_PRICES = { EG: "160 جنيه", LY: "260 جنيه (بما يعادلها بالدينار الليبي)", SA: "500 جنيه (بما يعادلها بالريال السعودي)" };
   function geoWorldOpenFlag(v) {
     return ["open", "on", "done", "yes", "1", "true", "✓"].indexOf(String(v || "").trim().toLowerCase()) >= 0;
   }
@@ -1887,7 +1887,11 @@
     if (!visitorCc) return true;           // تعذّر كشف دولة الزائر: لا نحجب أحداً
     return visitorCc === "EG";             // مصرية: مصر فقط
   }
-  function geoPriceLabel(visitorCc) { return GEO_PRICES[visitorCc] || null; }
+  function geoPriceLabel(visitorCc) {
+    if (!visitorCc) return null;                  // دولة غير معروفة: للسعر تواصل واتساب
+    if (GEO_PRICES[visitorCc]) return GEO_PRICES[visitorCc];
+    return "500 جنيه (بما يعادلها بعملة دولتك)"; // أي دولة أخرى
+  }
   let _visitorCcPromise = null;
   function detectVisitorCountry_() {
     if (_visitorCcPromise) return _visitorCcPromise;
