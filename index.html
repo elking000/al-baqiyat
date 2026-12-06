@@ -920,6 +920,13 @@
     #preview-watermark .wm-banner { position: absolute; top: 0; left: 0; right: 0; background: linear-gradient(90deg, #d97706, #F59E0B); color: #2A1D00; text-align: center; font-weight: 800; font-size: 13px; padding: 9px 12px; box-shadow: 0 2px 12px rgba(0,0,0,.25); }
     #preview-watermark .wm-stamp { position: absolute; top: 52%; left: 50%; transform: translate(-50%,-50%) rotate(-16deg); font-size: 58px; font-weight: 900; color: rgba(185,28,28,.5); border: 5px solid rgba(185,28,28,.5); border-radius: 16px; padding: 2px 30px 10px; white-space: nowrap; animation: wmFlash 1.5s ease-in-out infinite; }
     @keyframes wmFlash { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    #trial-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 2900; display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: linear-gradient(90deg, #8a6d1f, #d4af37, #8a6d1f); color: #231a02; font-weight: 700; box-shadow: 0 4px 18px rgba(0,0,0,.35); }
+    #trial-bar .tb-txt { font-size: 14px; line-height: 1.6; }
+    #trial-bar .tb-price { opacity: .85; font-weight: 600; }
+    #trial-bar .tb-btn { background: #231a02; color: #f5d76e; padding: 8px 14px; border-radius: 99px; text-decoration: none; font-size: 14px; white-space: nowrap; }
+    .cr-notice { margin-top: 16px; border: 2px solid #d4af37; background: linear-gradient(180deg, #fffdf4, #fdf6dd); border-radius: 14px; padding: 12px 14px; text-align: center; }
+    .cr-notice-t { font-size: 19px; font-weight: 800; color: #7a5c00; }
+    .cr-notice-s { font-size: 14px; color: #4c3d05; margin-top: 4px; line-height: 1.8; }
     #preview-lock { position: fixed; inset: 0; z-index: 3000; display: none; background: linear-gradient(180deg, rgba(7,26,20,0) 34%, rgba(7,26,20,.38) 78%); }
     #preview-lock .pl-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 82vh; overflow-y: auto; background: #FDFBF5; color: #1c2b27; border-radius: 28px 28px 0 0; padding: 12px 20px 24px; box-shadow: 0 -18px 50px rgba(0,0,0,.45); text-align: center; animation: plUp .45s ease; }
     @keyframes plUp { from { transform: translateY(60px); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
@@ -1110,7 +1117,7 @@
     <div class="pl-sheet">
       <div class="pl-handle"></div>
       <h3 class="pl-h">هذه الصفحة نسخة معاينة</h3>
-      <p class="pl-sub">بالتفعيل تُفتح لزوارها جميع المزايا:</p>
+      <p class="pl-sub" id="pl-sub">بالتفعيل تُفتح لزوارها جميع المزايا:</p>
       <div class="pl-feats">
         <div>المصحف كاملاً</div>
         <div>إذاعة القرآن الكريم</div>
@@ -1124,6 +1131,12 @@
       <a class="pl-sample" href="https://al-baqiyat.site/p/silman-eiad" target="_blank">شاهد نموذجاً حياً لصفحة مفعّلة</a>
       <p class="pl-dua" id="pl-dua">رحمه الله رحمةً واسعة وأسكنه فسيح جناته 🤍</p>
     </div>
+  </div>
+
+  <!-- معاينة كاملة مؤقتة (v46): ساعتان من الإنشاء بكل المزايا -->
+  <div id="trial-bar">
+    <div class="tb-txt">معاينة كاملة بكل المزايا — متبقي <b id="trial-count">02:00:00</b> <span class="tb-price">| قيمة التفعيل: <b id="trial-price">160 جنيه</b></span></div>
+    <a id="trial-wa" class="tb-btn" href="#" target="_blank">تفعيل الصفحة</a>
   </div>
 
   <!-- حظر جغرافي للصفحات الجديدة (v42): التفعيل يشمل دولاً محددة حسب فئته -->
@@ -1180,6 +1193,10 @@
         <button type="button" onclick="createHelpWhatsApp()" style="display:block; margin:8px auto 0; background:#25D366; color:#FFF; border:none; border-radius:10px; padding:9px 18px; font-size:13.5px; font-weight:800; cursor:pointer;">كلمنا واتساب وهنعملها لك 📲</button>
       </div>
 
+      <div class="cr-notice">
+        <div class="cr-notice-t">المعاينة مجانية لمدة ساعتين بكل المزايا</div>
+        <div class="cr-notice-s">جرّب الصفحة وشاركها مع أهلك فور إنشائها — وتفعيلها نهائياً بـ<b id="cr-notice-price">160 جنيه</b>، والدفع بعد المعاينة والاستلام.</div>
+      </div>
       <button type="button" class="btn-main-action" id="cr-submit" style="margin-top:14px;" onclick="submitCreatePage()">إنشاء الصفحة الآن 🚀</button>
       <button type="button" onclick="showHomeView()" style="background:none; border:none; color:var(--text-muted); font-size:13px; cursor:pointer; text-decoration:underline; padding:8px; display:block; margin:2px auto 0;">رجوع للرئيسية</button>
     </div>
@@ -1187,7 +1204,7 @@
     <div class="create-card" id="create-success" style="display:none; text-align:center;">
       <div style="font-size:40px;">🎉</div>
       <h3 style="margin:6px 0; color:var(--primary);">تم إنشاء صفحة فقيدك بنجاح</h3>
-      <p style="font-size:13px; color:var(--text-muted); line-height:1.9;">صفحتك اتعملت ✅ وهي دلوقتي نسخة معاينة: بتظهر وعليها تنبيه التفعيل لحد ما تتفعّل.<br>لينك صفحتك:</p>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.9;">صفحتك اتعملت ✅ وهي مفتوحة الآن بالكامل لمدة ساعتين — شاركها مع أهلك فوراً، وبعد الساعتين هتتقفل لحد ما تتفعّل.<br>لينك صفحتك:</p>
       <div id="cs-link" dir="ltr" style="background:#F4F7F5; border:1.5px dashed var(--accent); border-radius:12px; padding:10px; font-size:13.5px; font-weight:700; color:var(--primary); word-break:break-all;"></div>
       <p id="cs-status" style="font-size:12px; color:var(--text-muted); margin:8px 0;">جارٍ تجهيز اللينك... قد يستغرق ثواني قليلة.</p>
       <div style="display:flex; gap:8px; margin-top:10px;">
@@ -1812,7 +1829,8 @@
             custom_dua: c[7] ? String(c[7].v || c[7].f || "") : "اللهم اجعل عن يمينه نوراً وعن شماله نوراً وافسح له في قبره",
             status: c[5] ? String(c[5].v || c[5].f || "").trim().toLowerCase() : "",
             country: c[13] ? String(c[13].v || c[13].f || "").trim().toUpperCase() : "",
-            world_open: c[14] ? geoWorldOpenFlag(c[14].v || c[14].f || "") : false
+            world_open: c[14] ? geoWorldOpenFlag(c[14].v || c[14].f || "") : false,
+            created_ms: gvizDateMs_(c[15])
           };
           break;
         }
@@ -1927,10 +1945,72 @@
   }
   // === GEO v43 END ===
 
+  // سعر تنبيه الإنشاء حسب دولة الزائر (v46)
+  (function () {
+    const el = document.getElementById("cr-notice-price");
+    if (!el) return;
+    detectVisitorCountry_().then(cc => { const l = geoPriceLabel(cc); if (l) el.textContent = l; }).catch(() => {});
+  })();
+
   // شاشة قفل المعاينة (تصميم ورقة المزايا): تملأ زرار الواتساب ودعاء الختام حسب نوع الصفحة
-  function showPreviewLock(person) {
+  // === TRIAL v46 START === معاينة كاملة لمدة ساعتين من الإنشاء (قرار كريم 2026-12-06)
+  // الصفحة الجديدة (preview) تُفتح بكل مزاياها ساعتين من وقت إنشائها المخزون في
+  // عمود P بالشيت، ثم تُقفل بشاشة التفعيل المعتادة. الصفحات بلا وقت إنشاء
+  // (القديمة) تبقى مقفولة كما هي. التثبيت كتطبيق لا يُعرض أثناء أي معاينة.
+  const TRIAL_MS = 2 * 60 * 60 * 1000;
+  function gvizDateMs_(cell) {
+    if (!cell) return 0;
+    const m = /Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)/.exec(String(cell.v != null ? cell.v : ""));
+    if (m) return new Date(+m[1], +m[2], +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+    const t = Date.parse(cell.f || "");
+    return isNaN(t) ? 0 : t;
+  }
+  function previewState_(person, nowMs) {
+    if (!person || person.status !== "preview") return "active";
+    if (!person.created_ms) return "locked";
+    return (nowMs - person.created_ms) < TRIAL_MS ? "trial" : "locked";
+  }
+  let trialTimer_ = null;
+  function startTrialMode_(person) {
+    const bar = document.getElementById("trial-bar");
+    if (!bar) return;
+    const wa = document.getElementById("trial-wa");
+    if (wa) wa.href = "https://wa.me/201092562271?text=" + encodeURIComponent("محتاج أفعّل الصفحة، ممكن أرقام التحويل؟\n" + BASE_URL + "/p/" + encodeURIComponent(person.slug || ""));
+    if (person.country) {
+      detectVisitorCountry_().then(cc => {
+        const el = document.getElementById("trial-price");
+        if (el) el.textContent = geoPriceLabel(cc) || "تواصل واتساب لمعرفة السعر";
+      }).catch(() => {});
+    }
+    document.querySelectorAll(".btn-install-shortcut").forEach(b => { b.style.display = "none"; });
+    bar.style.display = "flex";
+    document.body.style.paddingTop = "56px";
+    const countEl = document.getElementById("trial-count");
+    const tick = () => {
+      const left = person.created_ms + TRIAL_MS - Date.now();
+      if (left <= 0) {
+        if (trialTimer_) clearInterval(trialTimer_);
+        bar.style.display = "none";
+        document.body.style.paddingTop = "";
+        showPreviewLock(person, true);
+        return;
+      }
+      const s = Math.floor(left / 1000);
+      const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      if (countEl) countEl.textContent = hh + ":" + mm + ":" + ss;
+    };
+    tick();
+    trialTimer_ = setInterval(tick, 1000);
+  }
+  // === TRIAL v46 END ===
+
+  function showPreviewLock(person, expired) {
     const lock = document.getElementById("preview-lock");
     if (!lock) return;
+    const subEl = document.getElementById("pl-sub");
+    if (subEl && expired) subEl.textContent = "انتهت فترة المعاينة الكاملة — بالتفعيل تُفتح لزوارها جميع المزايا:";
     const pageUrl = BASE_URL + "/p/" + encodeURIComponent(person.slug || "");
     const wa = document.getElementById("pl-wa");
     if (wa) wa.href = "https://wa.me/201092562271?text=" + encodeURIComponent("محتاج أفعّل الصفحة، ممكن أرقام التحويل؟\n" + pageUrl);
@@ -2122,11 +2202,12 @@
     } finally {
       document.getElementById("loader").style.display = "none";
       document.getElementById("deceased-view").style.display = "block";
-      // صفحات المعاينة: الصفحة كاملة خلف طبقة ضبابية وبوب «لم يتم الدفع» فوقها (قرار كريم 2026-11-26)
+      // صفحات المعاينة: ساعتان مفتوحة بالكامل من الإنشاء (v46)، ثم شاشة التفعيل
       if (person && person.status === "preview") {
         const wmF = document.getElementById("preview-watermark");
         if (wmF) wmF.style.display = "none";
-        showPreviewLock(person);
+        if (previewState_(person, Date.now()) === "trial") startTrialMode_(person);
+        else showPreviewLock(person, !!person.created_ms);
       }
     }
   }
