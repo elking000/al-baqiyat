@@ -1960,10 +1960,15 @@
   const TRIAL_MS = 2 * 60 * 60 * 1000;
   function gvizDateMs_(cell) {
     if (!cell) return 0;
-    const m = /Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)/.exec(String(cell.v != null ? cell.v : ""));
-    if (m) return new Date(+m[1], +m[2], +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
-    const t = Date.parse(cell.f || "");
-    return isNaN(t) ? 0 : t;
+    const v = String(cell.v != null ? cell.v : "");
+    const mFull = /Date\((\d+),(\d+),(\d+),(\d+),(\d+),(\d+)\)/.exec(v);
+    if (mFull) return new Date(+mFull[1], +mFull[2], +mFull[3], +mFull[4], +mFull[5], +mFull[6]).getTime();
+    // GViz يرسل عمود التاريخ في v بلا وقت — وقت الإنشاء الحقيقي في النص المعروض f
+    const f = /(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(String(cell.f || ""));
+    if (f) return new Date(+f[1], +f[2] - 1, +f[3], +(f[4] || 0), +(f[5] || 0), +(f[6] || 0)).getTime();
+    const mDate = /Date\((\d+),(\d+),(\d+)\)/.exec(v);
+    if (mDate) return new Date(+mDate[1], +mDate[2], +mDate[3]).getTime();
+    return 0;
   }
   function previewState_(person, nowMs) {
     if (!person || person.status !== "preview") return "active";
