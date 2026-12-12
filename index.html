@@ -2342,6 +2342,29 @@
       ];
     }
 
+    // صفحات طلب أهلها أن يكون الدعاء للوالد فقط (لا ذكر للأم) — بمعرّف الصفحة
+    const FATHER_ONLY_SLUGS = ["mk352697"];
+    if (FATHER_ONLY_SLUGS.includes(person.slug)) {
+      list = list.map(item => ({ ...item, text: item.text
+        .replaceAll("لوالديه", "لوالده")
+        .replaceAll("والدي (", "والد (")
+        .replaceAll("إلى والديه", "إلى والده")
+        .replaceAll("قلب والدي", "قلب والد")
+        .replaceAll("والديه وأهله", "والده وأهله")
+        .replaceAll("موازينهم", "ميزانه")
+        .replaceAll("أجورهم", "أجره")
+        .replaceAll("عليهم الصبر", "عليه الصبر")
+        .replaceAll("قلوبهم", "قلبه")
+        .replaceAll("جمعاً لا فراق بعده", "جمعاً لا فراق بعده")
+        .replaceAll("لا تحرم والدي", "لا تحرم والد")
+        .replaceAll("تفتنهم", "تفتنه")
+        .replaceAll("اغفر لهم وله", "اغفر له وله")
+        .replaceAll("صبرهم", "صبره")
+        .replaceAll("رضاك عنهم ودخولهم", "رضاك عنه ودخوله")
+        .replaceAll("ذخراً لهم", "ذخراً له")
+      }));
+    }
+
     // إخفاء أدعية بطلب العميل لصفحات بعينها (بمعرّف الصفحة وشارة الدعاء) — لا يؤثر على أي صفحة أخرى
     const HIDDEN_DUAS_BY_SLUG = { "ah716760": ["دعاء التكفير"] };
     const hiddenBadges = HIDDEN_DUAS_BY_SLUG[person.slug] || [];
