@@ -2083,7 +2083,8 @@
 
       // الكشف الدقيق عن نوع الصفحة (متوفى / متوفية / مجموعة) لضبط صيغ الأدعية
       const isGroup = !!(person.title && (person.title.includes("لهم") || person.title.includes("المرحومون") || person.title.includes("المرحومين")));
-      const isFem = !isGroup && ((person.title && (person.title.includes("لها") || person.title.includes("المرحومة") || person.title.includes("الفقيدة"))) ||
+      const isYoung = !isGroup && !!(person.title && (person.title.includes("عصفور") || person.title.includes("عصفورة") || person.title.includes("ملاك الجنة")));
+      const isFem = !isGroup && ((person.title && (person.title.includes("لها") || person.title.includes("المرحومة") || person.title.includes("الفقيدة") || person.title.includes("عصفورة"))) ||
                     (person.name && (person.name.includes("الحاجة") || person.name.includes("الحاجه") || person.name.includes("فاطمة") || person.name.includes("مريم") || person.name.includes("منى") || person.name.includes("هدى"))));
 
       // الدعاء المخصص الافتراضي بصيغة النوع الصحيحة عند عدم كتابة دعاء خاص
@@ -2169,7 +2170,7 @@
       const tasbeehLbl = document.getElementById("tasbeeh-label");
       if (tasbeehLbl) tasbeehLbl.textContent = dhikrTxt;
 
-      renderDeceasedDuas(person, isFem, isGroup);
+      renderDeceasedDuas(person, isFem, isGroup, isYoung);
     
       const cleanUrl = `${BASE_URL}/p/${encodeURIComponent(person.slug)}`;
       document.getElementById("qr-card-title").textContent = person.title || "";
@@ -2272,12 +2273,29 @@
     if (prayerTabBtn) activateTab(prayerTabBtn, 'pane-prayers');
   }
 
-  function renderDeceasedDuas(person, isFem, isGroup) {
+  function renderDeceasedDuas(person, isFem, isGroup, isYoung) {
     const box = document.getElementById("cat-deceased");
     box.innerHTML = "";
-    
+
     let list = [];
-    if (isGroup) {
+    if (isYoung) {
+      // أدعية مناسبة لصغير السن (لقب «عصفور الجنة» / «ملاك الجنة») — شفاعة وصبر للأهل بدل أدعية الحساب والذرية
+      const p = isFem
+        ? { o:"ها", obj:"لها", qabr:"قبرها", shafi:"شفيعةً" }
+        : { o:"ه", obj:"له", qabr:"قبره", shafi:"شفيعاً" };
+      list = [
+        { text: `اللهم اجعل (${person.name}) من عصافير الجنة، يطير في رياضها ويشرب من أنهارها، واجعل${p.o} في كفالة إبراهيم عليه السلام حتى يرد${p.o} إلى والديه يوم القيامة.`, badge: "عصفور الجنة" },
+        { text: `اللهم اجعل (${person.name}) ${p.shafi} لوالديه يوم القيامة، وذخراً لهم وفرطاً وأجراً، وثقِّل به موازينهم، وأعظم به أجورهم.`, badge: "دعاء الشفاعة" },
+        { text: `اللهم اربط على قلب والدي (${person.name}) وأهله، وأنزل عليهم الصبر والسكينة، واجبر كسر قلوبهم جبراً يليق بكرمك يا أرحم الراحمين.`, badge: "دعاء الصبر" },
+        { text: `اللهم اجعل ${p.qabr} (${person.name}) روضة من رياض الجنة، وافسح ${p.obj} فيه مد بصر${p.o}، واملأه نوراً ورضواناً وسروراً.`, badge: "دعاء القبر" },
+        { text: `اللهم أبدل (${person.name}) داراً خيراً من دار${p.o}، واجعل${p.o} في أعلى عليين مع النبيين والصديقين والشهداء والصالحين، وحسُن أولئك رفيقاً.`, badge: "دعاء الجنة" },
+        { text: `اللهم اجمع والدي (${person.name}) به في الفردوس الأعلى من الجنة، جمعاً لا فراق بعده أبداً، على سرر متقابلين في نعيم مقيم.`, badge: "دعاء اللقاء" },
+        { text: `اللهم إن (${person.name}) في ذمتك وحبل جوارك، فاحفظ${p.o} برحمتك، واجعل${p.o} آمناً مطمئناً في نور من نورك، لا خوف علي${p.o} ولا هو يحزن.`, badge: "دعاء الرحمة" },
+        { text: `اللهم لا تحرم والدي (${person.name}) أجر${p.o}، ولا تفتنهم بعد${p.o}، واغفر لهم ول${p.o}، واجعل صبرهم على فراق${p.o} باباً من أبواب الجنة.`, badge: "دعاء الأهل" },
+        { text: `اللهم اجعل (${person.name}) نوراً لوالديه في الدنيا والآخرة، وسبباً في رضاك عنهم ودخولهم الجنة بغير حساب ولا سابقة عذاب.`, badge: "دعاء النور" },
+        { text: `اللهم ارحم (${person.name}) رحمة واسعة، واجعل${p.o} من أهل الجنة الذين لا خوف عليهم ولا هم يحزنون، واجعل مثوا${p.o} الفردوس الأعلى.`, badge: "دعاء الرحمة" }
+      ];
+    } else if (isGroup) {
       list = [
         { text: `اللهم اغفر لـ (${person.name}) وارحمهم، وعافهم واعف عنهم، وأكرم نزلهم ووسّع مدخلهم، واغسلهم بالماء والثلج والبرد، ونقِّهم من الذنوب والخطايا كما ينقى الثوب الأبيض من الدنس.`, badge: "دعاء مأثور" },
         { text: `اللهم اجعل قبور (${person.name}) روضة من رياض الجنة، ولا تجعلها حفراً من حفر النار، اللهم افسح لهم في قبورهم مد أبصارهم، وافرش قبورهم من فراش الجنة.`, badge: "دعاء القبر" },
