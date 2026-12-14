@@ -1126,8 +1126,9 @@
         <div>دفتر العزاء</div>
       </div>
       <div class="pl-pricerow"><span class="lbl">قيمة التفعيل</span><span class="val" id="pl-price">160 جنيه</span></div>
-      <div class="pl-numrow"><span class="who">فودافون كاش</span><span class="num" dir="ltr">01092562271</span><button type="button" class="copy-num" onclick="copyPayNum('01092562271', this)">نسخ</button></div>
-      <div class="pl-numrow"><span class="who">إنستا باي</span><span class="num" dir="ltr">01229385401</span><button type="button" class="copy-num" onclick="copyPayNum('01229385401', this)">نسخ</button></div>
+      <div class="pl-numrow pl-eg"><span class="who">فودافون كاش</span><span class="num" dir="ltr">01092562271</span><button type="button" class="copy-num" onclick="copyPayNum('01092562271', this)">نسخ</button></div>
+      <div class="pl-numrow pl-eg"><span class="who">إنستا باي</span><span class="num" dir="ltr">01229385401</span><button type="button" class="copy-num" onclick="copyPayNum('01229385401', this)">نسخ</button></div>
+      <div class="pl-numrow" id="pl-sa-row" style="display:none;"><span class="who">STC Bank / برق</span><span class="num" dir="ltr">0556194925</span><button type="button" class="copy-num" onclick="copyPayNum('0556194925', this)">نسخ</button></div>
       <a id="pl-wa" class="pl-wa" href="#" target="_blank">تفعيل الصفحة عبر واتساب 📲</a>
       <a class="pl-sample" href="https://al-baqiyat.site/p/silman-eiad" target="_blank">شاهد نموذجاً حياً لصفحة مفعّلة</a>
       <p class="pl-dua" id="pl-dua">رحمه الله رحمةً واسعة وأسكنه فسيح جناته 🤍</p>
@@ -1214,7 +1215,7 @@
       </div>
       <div style="background:#FDF6E3; border:1px solid #E8C87A; border-radius:14px; padding:12px; margin-top:14px; text-align:right;">
         <strong style="color:#7A5B12;">لتفعيل الصفحة نهائياً وفتحها بكل مزاياها:</strong>
-        <p style="font-size:13px; line-height:2; margin:6px 0;">حوّل <strong id="cs-amount">160 جنيه</strong> على فودافون كاش: <strong dir="ltr">01092562271</strong> <button type="button" class="copy-num" onclick="copyPayNum('01092562271', this)">نسخ</button><br>أو إنستا باي: <strong dir="ltr">01229385401</strong> <button type="button" class="copy-num" onclick="copyPayNum('01229385401', this)">نسخ</button><br>ثم ابعت صورة التحويل واتساب وسنفعّل صفحتك فوراً.</p>
+        <p style="font-size:13px; line-height:2; margin:6px 0;">حوّل <strong id="cs-amount">160 جنيه</strong> <span id="cs-eg">على فودافون كاش: <strong dir="ltr">01092562271</strong> <button type="button" class="copy-num" onclick="copyPayNum('01092562271', this)">نسخ</button><br>أو إنستا باي: <strong dir="ltr">01229385401</strong> <button type="button" class="copy-num" onclick="copyPayNum('01229385401', this)">نسخ</button><br></span><span id="cs-sa" style="display:none;">على STC Bank أو برق: <strong dir="ltr">0556194925</strong> <button type="button" class="copy-num" onclick="copyPayNum('0556194925', this)">نسخ</button><br></span>ثم ابعت صورة التحويل واتساب وسنفعّل صفحتك فوراً.</p>
         <a id="cs-wa" href="#" target="_blank" class="btn-main-action" style="text-decoration:none; background:#25D366;">إرسال تأكيد الدفع واتساب 📲</a>
       </div>
     </div>
@@ -1895,7 +1896,7 @@
   // قاعدة الفتح (قرار كريم 2026-12-05): أي صفحة غير مصرية تفتح في كل الدول،
   // والصفحة المصرية تفتح في مصر فقط — ما لم يُفعَّل لها «فتح عالمي» بكتابة
   // open في عمود O بالشيت.
-  const GEO_PRICES = { EG: "160 جنيه", LY: "260 جنيه (بما يعادلها بالدينار الليبي)", SA: "500 جنيه (بما يعادلها بالريال السعودي)" };
+  const GEO_PRICES = { EG: "160 جنيه", LY: "260 جنيه (بما يعادلها بالدينار الليبي)", SA: "50 ريال سعودي" };
   function geoWorldOpenFlag(v) {
     return ["open", "on", "done", "yes", "1", "true", "✓"].indexOf(String(v || "").trim().toLowerCase()) >= 0;
   }
@@ -2025,6 +2026,9 @@
       detectVisitorCountry_().then(cc => {
         const priceEl = document.getElementById("pl-price");
         if (priceEl) priceEl.textContent = geoPriceLabel(cc) || "تواصل واتساب لمعرفة السعر";
+        const saRow = document.getElementById("pl-sa-row");
+        if (saRow) saRow.style.display = (cc === "SA") ? "" : "none";
+        document.querySelectorAll(".pl-eg").forEach(el => { el.style.display = (cc === "SA") ? "none" : ""; });
       }).catch(() => {});
     }
     const duaEl = document.getElementById("pl-dua");
@@ -3817,6 +3821,9 @@
         const priceLbl = geoPriceLabel(crCountry);
         const amtEl = document.getElementById("cs-amount");
         if (amtEl && priceLbl) amtEl.textContent = priceLbl;
+        const csEg = document.getElementById("cs-eg"), csSa = document.getElementById("cs-sa");
+        if (csEg) csEg.style.display = (crCountry === "SA") ? "none" : "";
+        if (csSa) csSa.style.display = (crCountry === "SA") ? "" : "none";
         const waText = encodeURIComponent("السلام عليكم، أنشأت صفحة صدقة جارية باسم (" + name + ") ولينكها: " + createdPageLink + (priceLbl ? " — وقمت بتحويل " + priceLbl : " — برجاء إفادتي بسعر التفعيل لبلدي") + "، برجاء تفعيل الصفحة 🤍");
         document.getElementById("cs-wa").href = "https://api.whatsapp.com/send?phone=201092562271&text=" + waText;
         window.scrollTo(0, 0);
