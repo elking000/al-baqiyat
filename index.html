@@ -2027,7 +2027,7 @@
     // سعر التفعيل حسب دولة الزائر — للصفحات الجديدة فقط (v42)
     if (person.country) {
       detectVisitorCountry_().then(cc => {
-        const effCc = person.country || cc;
+        const effCc = cc || person.country;
         const priceEl = document.getElementById("pl-price");
         if (priceEl) priceEl.textContent = geoPriceLabel(effCc) || "تواصل واتساب لمعرفة السعر";
         const saRow = document.getElementById("pl-sa-row");
