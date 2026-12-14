@@ -2020,7 +2020,10 @@
     if (subEl && expired) subEl.textContent = "انتهت فترة المعاينة الكاملة — بالتفعيل تُفتح لزوارها جميع المزايا:";
     const pageUrl = BASE_URL + "/p/" + encodeURIComponent(person.slug || "");
     const wa = document.getElementById("pl-wa");
-    if (wa) wa.href = "https://wa.me/201092562271?text=" + encodeURIComponent("محتاج أفعّل الصفحة، ممكن أرقام التحويل؟\n" + pageUrl);
+    if (wa) {
+      const priceTxt = geoPriceLabel(person.country) || "";
+      wa.href = "https://wa.me/201092562271?text=" + encodeURIComponent("محتاج أفعّل صفحة (" + (person.name || "") + ")" + (priceTxt ? "، قيمة التفعيل: " + priceTxt : "") + "\n" + pageUrl);
+    }
     // سعر التفعيل حسب دولة الزائر — للصفحات الجديدة فقط (v42)
     if (person.country) {
       detectVisitorCountry_().then(cc => {
