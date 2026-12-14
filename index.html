@@ -2024,11 +2024,12 @@
     // سعر التفعيل حسب دولة الزائر — للصفحات الجديدة فقط (v42)
     if (person.country) {
       detectVisitorCountry_().then(cc => {
+        const effCc = person.country || cc;
         const priceEl = document.getElementById("pl-price");
-        if (priceEl) priceEl.textContent = geoPriceLabel(cc) || "تواصل واتساب لمعرفة السعر";
+        if (priceEl) priceEl.textContent = geoPriceLabel(effCc) || "تواصل واتساب لمعرفة السعر";
         const saRow = document.getElementById("pl-sa-row");
-        if (saRow) saRow.style.display = (cc === "SA") ? "" : "none";
-        document.querySelectorAll(".pl-eg").forEach(el => { el.style.display = (cc === "SA") ? "none" : ""; });
+        if (saRow) saRow.style.display = (effCc === "SA") ? "" : "none";
+        document.querySelectorAll(".pl-eg").forEach(el => { el.style.display = (effCc === "SA") ? "none" : ""; });
       }).catch(() => {});
     }
     const duaEl = document.getElementById("pl-dua");
