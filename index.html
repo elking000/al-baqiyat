@@ -2021,8 +2021,12 @@
     const pageUrl = BASE_URL + "/p/" + encodeURIComponent(person.slug || "");
     const wa = document.getElementById("pl-wa");
     if (wa) {
-      const priceTxt = geoPriceLabel(person.country) || "";
-      wa.href = "https://wa.me/201092562271?text=" + encodeURIComponent("محتاج أفعّل صفحة (" + (person.name || "") + ")" + (priceTxt ? "، قيمة التفعيل: " + priceTxt : "") + "\n" + pageUrl);
+      const setWa = (cc) => {
+        const priceTxt = geoPriceLabel(cc || person.country) || "";
+        wa.href = "https://wa.me/201092562271?text=" + encodeURIComponent("محتاج أفعّل صفحة (" + (person.name || "") + ")" + (priceTxt ? "، قيمة التفعيل: " + priceTxt : "") + "\n" + pageUrl);
+      };
+      setWa(null);
+      detectVisitorCountry_().then(setWa).catch(() => {});
     }
     // سعر التفعيل حسب دولة الزائر — للصفحات الجديدة فقط (v42)
     if (person.country) {
