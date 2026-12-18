@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة كينج</title><meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#f4efe4;color:#123}
+header{background:#062D23;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px}header h1 span{color:#C5A059}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}
+.stat{background:#fff;border:1px solid #e3d9c2;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:#062D23}.stat small{color:#777}
+.tools{padding:0 12px 10px;display:flex;gap:8px;flex-wrap:wrap}
+.tools input{flex:1;min-width:180px;padding:11px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.tools button{padding:11px 14px;border:0;border-radius:10px;background:#062D23;color:#fff;cursor:pointer}
+.tools button.on{background:#C5A059;color:#062D23;font-weight:700}
+.card{background:#fff;margin:8px 12px;border:1px solid #e3d9c2;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.card img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#ddd}
+.card .info{flex:1;min-width:0}.card .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta{color:#666;font-size:13px;margin-top:3px}
+.badge{font-size:12px;padding:2px 8px;border-radius:20px;background:#fff3cd;color:#7a5b00}
+.badge.act{background:#d8f3dc;color:#14532d}
+a.wa{background:#25D366;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:700;white-space:nowrap}
+a.pg{color:#062D23;font-size:13px}
+#msg{text-align:center;padding:20px;color:#666}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><h1>لوحة <span>كينج</span> — الباقيات</h1></header>
+<div class="stats">
+<div class="stat"><b id="s-today-act">–</b><small>تفعيلات النهاردة</small></div>
+<div class="stat"><b id="s-today-rev">–</b><small>إيراد النهاردة (ج)</small></div>
+<div class="stat"><b id="s-month-act">–</b><small>تفعيلات الشهر</small></div>
+<div class="stat"><b id="s-month-rev">–</b><small>إيراد الشهر (ج)</small></div>
+</div>
+<div class="tools">
+<input id="q" placeholder="ابحث بالاسم أو الرقم أو اللينك...">
+<button data-f="preview">المعاينات</button>
+<button data-f="active">المفعّلة</button>
+<button data-f="all" class="on">الكل</button>
+<button id="refresh">تحديث</button>
+</div>
+<div id="msg">بنحمّل من الشيت...</div><div id="list"></div>
+<script>
+const SHEET='1lm-t74RuBaR7q3-9-yF74LhaYRlByr0oywvaPQ9B1Gk';
+let rows=[],filter='all';
+const price=c=>({EG:160,LY:260,SA:500,OTHER:500}[c]||160);
+const priceTxt=c=>c==='SA'?'90 ريال':price(c)+' جنيه';
+function phone(g,c){let p=String(g||'').replace(/\D/g,'');
+ if(p.startsWith('20')||p.startsWith('218')||p.startsWith('966'))return p;
+ if(c==='LY')return '218'+p.replace(/^0/,'');
+ if(c==='SA')return '966'+p.replace(/^0/,'');
+ return '20'+p.replace(/^0/,'');}
+function waMsg(r){
+ const name=r[1],link='https://al-baqiyat.site/p/'+r[0],c=r[13]||'EG';
+ if(r[5]!=='preview')return `تم تفعيل صفحة (${name}) بنجاح، ربنا يتقبلها صدقة جارية ويرحمه رحمة واسعة.\n${link}`;
+ const created=r[15]?new Date(String(r[15]).replace(' ','T')):null;
+ const open=created&&(Date.now()-created.getTime())<2*3600*1000;
+ return open?`تم إنشاء صفحة (${name}) وهي مفتوحة الآن بكل مزاياها لمدة ساعتين للمعاينة.\n${link}\nقيمة التفعيل: ${priceTxt(c)}`
+ :`صفحة (${name}) جاهزة للمعاينة، حابب تفعّلها عشان تُفتح بكل مزاياها؟\n${link}\nقيمة التفعيل: ${priceTxt(c)}`;}
+function img(d){if(!d)return 'https://al-baqiyat.site/assets/default-1.jpg';
+ const m=String(d).match(/\/d\/([\w-]+)/);return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w200`:d;}
+function render(){
+ const q=document.getElementById('q').value.trim();
+ let list=rows.filter(r=>r[0]&&r[1]);
+ if(filter==='preview')list=list.filter(r=>r[5]==='preview');
+ if(filter==='active')list=list.filter(r=>r[5]!=='preview');
+ if(q)list=list.filter(r=>JSON.stringify(r).includes(q));
+ list=list.slice().reverse().slice(0,100);
+ document.getElementById('msg').textContent=list.length?`عرض ${list.length} صفحة`:'مفيش نتائج';
+ document.getElementById('list').innerHTML=list.map(r=>`
+ <div class="card"><img src="${img(r[3])}" onerror="this.src='https://al-baqiyat.site/assets/default-1.jpg'">
+ <div class="info"><div class="name">${r[1]}</div>
+ <div class="meta"><span class="badge ${r[5]!=='preview'?'act':''}">${r[5]==='preview'?'معاينة':'مفعّلة'}</span>
+ ${r[13]||'EG'} · ${priceTxt(r[13]||'EG')} · ${r[11]||''} · ${r[6]||''}<br>
+ <a class="pg" target="_blank" href="https://al-baqiyat.site/p/${r[0]}">فتح الصفحة</a></div></div>
+ <a class="wa" target="_blank" href="https://wa.me/${phone(r[6],r[13])}?text=${encodeURIComponent(waMsg(r))}">راسل العميل</a></div>`).join('');
+ const now=new Date(),ym=now.getFullYear()+'/'+String(now.getMonth()+1).padStart(2,'0'),today=ym+'/'+String(now.getDate()).padStart(2,'0');
+ const act=rows.filter(r=>r[5]!=='preview');
+ const sum=a=>a.reduce((s,r)=>s+(parseInt(r[12])||price(r[13]||'EG')),0);
+ const tm=act.filter(r=>String(r[11]).startsWith(ym)),td=act.filter(r=>r[11]===today);
+ document.getElementById('s-today-act').textContent=td.length;
+ document.getElementById('s-today-rev').textContent=sum(td).toLocaleString('ar-EG');
+ document.getElementById('s-month-act').textContent=tm.length;
+ document.getElementById('s-month-rev').textContent=sum(tm).toLocaleString('ar-EG');
+}
+async function load(){
+ document.getElementById('msg').textContent='بنحمّل من الشيت...';
+ const url=`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('الورقة1')}&headers=1`;
+ const t=await (await fetch(url)).text();
+ const j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
+ rows=j.table.rows.map(r=>r.c.map(c=>c?(c.f!==undefined&&c.v!==null&&String(c.v).includes('Date')?c.f:c.v):''));
+ render();
+}
+document.getElementById('q').oninput=render;
+document.getElementById('refresh').onclick=load;
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render();});
+load().catch(e=>document.getElementById('msg').textContent='حصلت مشكلة في التحميل، جرّب تحديث');
+</script></body></html>
