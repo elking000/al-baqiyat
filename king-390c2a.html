@@ -18,6 +18,8 @@ header h1{margin:0;font-size:20px}header h1 span{color:#C5A059}
 .badge{font-size:12px;padding:2px 8px;border-radius:20px;background:#fff3cd;color:#7a5b00}
 .badge.act{background:#d8f3dc;color:#14532d}
 a.wa{background:#25D366;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:700;white-space:nowrap}
+button.act{background:#C5A059;color:#062D23;border:0;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btns{display:flex;flex-direction:column;gap:6px}
 a.pg{color:#062D23;font-size:13px}
 #msg{text-align:center;padding:20px;color:#666}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
@@ -70,7 +72,8 @@ function render(){
  <div class="meta"><span class="badge ${r[5]!=='preview'?'act':''}">${r[5]==='preview'?'معاينة':'مفعّلة'}</span>
  ${r[13]||'EG'} · ${priceTxt(r[13]||'EG')} · ${r[11]||''} · ${r[6]||''}<br>
  <a class="pg" target="_blank" href="https://al-baqiyat.site/p/${r[0]}">فتح الصفحة</a></div></div>
- <a class="wa" target="_blank" href="https://wa.me/${phone(r[6],r[13])}?text=${encodeURIComponent(waMsg(r))}">راسل العميل</a></div>`).join('');
+ <div class="btns"><a class="wa" target="_blank" href="https://wa.me/${phone(r[6],r[13])}?text=${encodeURIComponent(waMsg(r))}">راسل العميل</a>
+ ${r[5]==='preview'?`<button class="act" onclick="activate('${r[0]}','${String(r[1]).replace(/'/g,'')}')">فعّل الصفحة</button>`:''}</div></div>`).join('');
  const now=new Date(),ym=now.getFullYear()+'/'+String(now.getMonth()+1).padStart(2,'0'),today=ym+'/'+String(now.getDate()).padStart(2,'0');
  const act=rows.filter(r=>r[5]!=='preview');
  const sum=a=>a.reduce((s,r)=>s+(parseInt(r[12])||price(r[13]||'EG')),0);
@@ -91,5 +94,13 @@ async function load(){
 document.getElementById('q').oninput=render;
 document.getElementById('refresh').onclick=load;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render();});
+async function activate(slug,name){
+ if(!confirm('تفعيل صفحة ('+name+') مدى الحياة؟'))return;
+ let pin=localStorage.getItem('king_create_pin')||'';
+ if(!pin){pin=prompt('اكتب الكود السري بتاع لوحة الإنشاء');if(!pin)return;localStorage.setItem('king_create_pin',pin);}
+ try{await fetch('https://script.google.com/macros/s/AKfycbyX2FzA161MS6YL-VxCAe1ja5MyyO_M-x3Q8NUylB_eJcWE0HbDpDpJ08uvz51xcMJTfg/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'admin_activate',key:pin,slug:slug})});}catch(e){}
+ alert('اتبعث طلب التفعيل، استنى ثواني ودوّس تحديث للتأكد');
+ setTimeout(load,4000);
+}
 load().catch(e=>document.getElementById('msg').textContent='حصلت مشكلة في التحميل، جرّب تحديث');
 </script></body></html>
