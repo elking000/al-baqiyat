@@ -2080,6 +2080,14 @@
     }
     try {
       currentPerson = person;
+      // عدّاد زيارات: مرة واحدة لكل جلسة لكل صفحة
+      try {
+        const vk = "visit_" + person.slug;
+        if (person.slug && !sessionStorage.getItem(vk)) {
+          sessionStorage.setItem(vk, "1");
+          fetch(SCRIPT_BASE, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "visit", slug: person.slug }) }).catch(() => {});
+        }
+      } catch (e) {}
       document.title = `صدقة جارية لروح ${person.name} | الباقيات`;
       // اسم أيقونة الشاشة الرئيسية على آيفون يصبح اسم الفقيد نفسه
       const appleTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');

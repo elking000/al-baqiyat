@@ -70,7 +70,7 @@ function render(){
  <div class="card"><img src="${img(r[3])}" onerror="this.src='https://al-baqiyat.site/assets/default-1.jpg'">
  <div class="info"><div class="name">${r[1]}</div>
  <div class="meta"><span class="badge ${r[5]!=='preview'?'act':''}">${r[5]==='preview'?'معاينة':'مفعّلة'}</span>
- ${r[13]||'EG'} · ${priceTxt(r[13]||'EG')} · ${r[11]||''} · ${r[6]||''}<br>
+ ${r[13]||'EG'} · ${priceTxt(r[13]||'EG')} · ${r[11]||''} · ${r[6]||''} · 👁 ${parseInt(r[18])||0} زيارة<br>
  <a class="pg" target="_blank" href="https://al-baqiyat.site/p/${r[0]}">فتح الصفحة</a></div></div>
  <div class="btns"><a class="wa" target="_blank" href="https://wa.me/${phone(r[6],r[13])}?text=${encodeURIComponent(waMsg(r))}">راسل العميل</a>
  ${r[5]==='preview'?`<button class="act" onclick="activate('${r[0]}','${String(r[1]).replace(/'/g,'')}')">فعّل الصفحة</button>`:''}</div></div>`).join('');
