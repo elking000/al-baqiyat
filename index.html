@@ -3829,6 +3829,11 @@
     const phoneDigits = document.getElementById("cr-phone").value.replace(/[^\d]/g, "");
     if (name.length < 3) { alert("يرجى كتابة اسم المتوفى كاملاً 🤍"); return; }
     if (phoneDigits.length < 10) { alert("يرجى كتابة رقم واتساب صحيح حتى نتمكن من متابعة التفعيل معك 🤍"); return; }
+    // حظر (طلب كريم 2026-12-20): رقم واسم محظوران لا تُنشأ لهما صفحات
+    const normName_ = name.replace(/[ً-ٰٟ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
+    const bannedPhone_ = /(^|20)1093120360$/.test(phoneDigits);
+    const bannedName_ = normName_.includes("محمد عبده") && normName_.includes("ابو حنه");
+    if (bannedPhone_ || bannedName_) { alert("عذراً، لا يمكن إنشاء هذه الصفحة. للمساعدة تواصل معنا واتساب 🤍"); return; }
 
     // اللينك رندوم دايماً — بدون أي اختيار من العميل
     const AR2EN = { "ا": "a", "أ": "a", "إ": "e", "آ": "a", "ب": "b", "ت": "t", "ث": "s", "ج": "g", "ح": "h", "خ": "kh", "د": "d", "ذ": "z", "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a", "غ": "gh", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "و": "w", "ي": "y", "ة": "a", "ى": "a", "ؤ": "w", "ئ": "y" };
