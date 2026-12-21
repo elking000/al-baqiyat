@@ -2427,7 +2427,7 @@
     if (YOUNG_CUSTOM_DUAS_BY_SLUG[person.slug]) list = YOUNG_CUSTOM_DUAS_BY_SLUG[person.slug];
 
     // إخفاء أدعية بطلب العميل لصفحات بعينها (بمعرّف الصفحة وشارة الدعاء) — لا يؤثر على أي صفحة أخرى
-    const HIDDEN_DUAS_BY_SLUG = { "ah716760": ["دعاء التكفير"], "ka335588": ["دعاء التكفير"] };
+    const HIDDEN_DUAS_BY_SLUG = { "ah716760": ["دعاء التكفير"], "ka335588": ["دعاء التكفير"], "ms463272": ["دعاء الأهل"] };
     const hiddenBadges = HIDDEN_DUAS_BY_SLUG[person.slug] || [];
     if (hiddenBadges.length) list = list.filter(item => !hiddenBadges.includes(item.badge));
 
