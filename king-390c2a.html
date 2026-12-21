@@ -76,7 +76,7 @@ function render(){
  ${r[5]==='preview'?`<button class="act" onclick="activate('${r[0]}','${String(r[1]).replace(/'/g,'')}')">فعّل الصفحة</button>`:''}</div></div>`).join('');
  const now=new Date(),ym=now.getFullYear()+'/'+String(now.getMonth()+1).padStart(2,'0'),today=ym+'/'+String(now.getDate()).padStart(2,'0');
  const act=rows.filter(r=>r[5]!=='preview');
- const sum=a=>a.reduce((s,r)=>s+(parseInt(r[12])||price(r[13]||'EG')),0);
+ const sum=a=>a.reduce((s,r)=>s+(r[12]!==''&&r[12]!=null?parseInt(r[12])||0:price(r[13]||'EG')),0);
  const tm=act.filter(r=>String(r[11]).startsWith(ym)),td=act.filter(r=>r[11]===today);
  document.getElementById('s-today-act').textContent=td.length;
  document.getElementById('s-today-rev').textContent=sum(td).toLocaleString('ar-EG');
