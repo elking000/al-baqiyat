@@ -2366,6 +2366,10 @@
     const box = document.getElementById("cat-deceased");
     box.innerHTML = "";
 
+    // صفحات طلب أهلها اسماً مختصراً في كروت الأدعية فقط (الاسم الكامل يفضل في عنوان الصفحة) — بمعرّف الصفحة
+    const DUA_NAME_BY_SLUG = { "sg547133": "الأستاذ السيد إبراهيم" };
+    if (DUA_NAME_BY_SLUG[person.slug]) person = { ...person, name: DUA_NAME_BY_SLUG[person.slug] };
+
     let list = [];
     if (isYoung) {
       // أدعية مناسبة لصغير السن (لقب «عصفور الجنة» / «ملاك الجنة») — شفاعة وصبر للأهل بدل أدعية الحساب والذرية
