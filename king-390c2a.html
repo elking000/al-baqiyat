@@ -50,12 +50,27 @@ function phone(g,c){let p=String(g||'').replace(/\D/g,'');
  if(c==='SA')return '966'+p.replace(/^0/,'');
  return '20'+p.replace(/^0/,'');}
 function waMsg(r){
- const name=r[1],link='https://al-baqiyat.site/p/'+r[0],c=r[13]||'EG';
- if(r[5]!=='preview')return `تم تفعيل صفحة (${name}) بنجاح، ربنا يتقبلها صدقة جارية ويرحمه رحمة واسعة.\n${link}`;
+ const name=r[1],link='https://al-baqiyat.site/p/'+r[0],c=r[13]||'EG',t=String(r[2]||'');
+ const grp=t.includes('المغفور لهم'),fem=t.includes('المغفور لها')||t.includes('رحمها');
+ const rh=grp?'يرحمهم':fem?'يرحمها':'يرحمه',lh=grp?'لهم':fem?'لها':'له',lh2=grp?'هم':fem?'ها':'ه',
+ fq=grp?'فقيديكم':fem?'فقيدتكم':'فقيدكم',hs=grp?'حسناتهم':fem?'حسناتها':'حسناته';
+ const conds=[`البقاء لله، ربنا ${rh} ويغفر ${lh} ويسكن${lh2} فسيح جناته.`,
+ `رحم الله ${fq} وغفر ${lh}، وجعل مثواه الجنة.`,
+ `إنا لله وإنا إليه راجعون، ربنا ${rh} ويصبر قلوبكم.`,
+ `البقاء لله وحده، اللهم اغفر ${lh} وارحم${lh2} واجعل قبر${lh2} روضة من رياض الجنة.`,
+ `ربنا ${rh} رحمة واسعة، ويجعلها صدقة جارية في ميزان ${hs}.`,
+ `رحم الله ${fq}، وأسكن${lh2} الفردوس الأعلى، وألهمكم الصبر والسلوان.`,
+ `البقاء لله، اللهم ارحم${lh2} واغفر ${lh} وتجاوز عن سيئات${lh2}.`,
+ `عظم الله أجركم، ربنا ${rh} ويجعل مثواه الجنة.`,
+ `رحمه الله رحمة واسعة وغفر ${lh}، وجمعكم به في جنات النعيم.`,
+ `إنا لله وإنا إليه راجعون، اللهم ارحم${lh2} ووسع مدخل${lh2} وأكرم نزل${lh2}.`];
+ let h=0;for(const ch of String(r[0]))h=(h*31+ch.charCodeAt(0))%10;
+ const head=`السلام عليكم ورحمة الله وبركاته\n${conds[h]}\n`;
+ if(r[5]!=='preview')return head+`تم تفعيل صفحة (${name}) بنجاح، ربنا يتقبلها صدقة جارية في ميزان ${hs}.\n${link}`;
  const created=r[15]?new Date(String(r[15]).replace(' ','T')):null;
  const open=created&&(Date.now()-created.getTime())<2*3600*1000;
- return open?`تم إنشاء صفحة (${name}) وهي مفتوحة الآن بكل مزاياها لمدة ساعتين للمعاينة.\n${link}\nقيمة التفعيل: ${priceTxt(c)}`
- :`صفحة (${name}) جاهزة للمعاينة، حابب تفعّلها عشان تُفتح بكل مزاياها؟\n${link}\nقيمة التفعيل: ${priceTxt(c)}`;}
+ return head+(open?`تم إنشاء صفحة (${name}) وهي مفتوحة الآن بكل مزاياها لمدة ساعتين للمعاينة.\n${link}\nحابب تعدّل أي حاجة فيها ولا نكمّل مع حضرتك خطوات التفعيل؟\nقيمة التفعيل: ${priceTxt(c)}`
+ :`صفحة (${name}) جاهزة للمعاينة، حابب تفعّلها عشان تُفتح بكل مزاياها؟\n${link}\nقيمة التفعيل: ${priceTxt(c)}`);}
 function img(d){if(!d)return 'https://al-baqiyat.site/assets/default-1.jpg';
  const m=String(d).match(/\/d\/([\w-]+)/);return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w200`:d;}
 function render(){
@@ -78,9 +93,10 @@ function render(){
  const act=rows.filter(r=>r[5]!=='preview');
  const sum=a=>a.reduce((s,r)=>s+(r[12]!==''&&r[12]!=null?parseInt(r[12])||0:price(r[13]||'EG')),0);
  const tm=act.filter(r=>String(r[11]).startsWith(ym)),td=act.filter(r=>r[11]===today);
- document.getElementById('s-today-act').textContent=td.length;
+ const paid=a=>a.filter(r=>!(r[12]!==''&&r[12]!=null&&parseInt(r[12])===0));
+ document.getElementById('s-today-act').textContent=paid(td).length;
  document.getElementById('s-today-rev').textContent=sum(td).toLocaleString('ar-EG');
- document.getElementById('s-month-act').textContent=tm.length;
+ document.getElementById('s-month-act').textContent=paid(tm).length;
  document.getElementById('s-month-rev').textContent=sum(tm).toLocaleString('ar-EG');
 }
 async function load(){
@@ -99,8 +115,12 @@ async function activate(slug,name){
  let pin=localStorage.getItem('king_create_pin')||'';
  if(!pin){pin=prompt('اكتب الكود السري بتاع لوحة الإنشاء');if(!pin)return;localStorage.setItem('king_create_pin',pin);}
  try{await fetch('https://script.google.com/macros/s/AKfycbyX2FzA161MS6YL-VxCAe1ja5MyyO_M-x3Q8NUylB_eJcWE0HbDpDpJ08uvz51xcMJTfg/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'admin_activate',key:pin,slug:slug})});}catch(e){}
- alert('اتبعث طلب التفعيل، استنى ثواني ودوّس تحديث للتأكد');
- setTimeout(load,4000);
+ document.getElementById('msg').textContent='بنفعّل وبنتأكد من الشيت...';
+ for(let i=0;i<6;i++){await new Promise(s=>setTimeout(s,3000));await load();
+  const r=rows.find(x=>x[0]===slug);
+  if(r&&r[5]!=='preview'){alert('✅ اتفعّلت صفحة ('+name+') مدى الحياة');return;}}
+ localStorage.removeItem('king_create_pin');
+ alert('⚠️ التفعيل ما تمش، غالباً الكود السري المحفوظ غلط ومسحته. دوّس «فعّل الصفحة» تاني واكتب الكود الصح.');
 }
 load().catch(e=>document.getElementById('msg').textContent='حصلت مشكلة في التحميل، جرّب تحديث');
 </script></body></html>
