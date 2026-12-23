@@ -43,7 +43,7 @@ a.pg{color:#062D23;font-size:13px}
 const SHEET='1lm-t74RuBaR7q3-9-yF74LhaYRlByr0oywvaPQ9B1Gk';
 let rows=[],filter='all';
 const price=c=>({EG:160,LY:260,SA:500,OTHER:500}[c]||160);
-const priceTxt=c=>c==='SA'?'90 ريال':price(c)+' جنيه';
+const priceTxt=c=>c==='SA'?'90 ريال':c==='EG'||!c?'160 جنيه داخل مصر فقط':price(c)+' جنيه';
 function phone(g,c){let p=String(g||'').replace(/\D/g,'');
  if(p.startsWith('20')||p.startsWith('218')||p.startsWith('966'))return p;
  if(c==='LY')return '218'+p.replace(/^0/,'');
