@@ -1276,6 +1276,7 @@
 
       <p class="deceased-title" id="d-title">المغفور له بإذن الله تعالى</p>
       <h1 class="deceased-name" id="d-name">...</h1>
+      <div id="d-nickname" style="display:none;font-size:22px;font-weight:800;color:#C5A059;margin:-4px 0 8px"></div>
       <div class="date-chip" id="d-since">نسألكم الدعاء بالرحمة والمغفرة</div>
       <div class="since-line" id="d-since-exact" style="display:none"></div>
 
@@ -2175,6 +2176,9 @@
       if (wm) wm.style.display = (person.status === "preview") ? "block" : "none";
 
       document.getElementById("d-name").textContent = person.name;
+      const NICK_BY_SLUG = { "ba120127": "وشهرته العربي" };
+      const nickEl = document.getElementById("d-nickname");
+      if (nickEl && NICK_BY_SLUG[person.slug]) { nickEl.textContent = NICK_BY_SLUG[person.slug]; nickEl.style.display = "block"; }
       document.getElementById("d-title").textContent = person.title;
       document.getElementById("d-photo").src = person.photo;
 
