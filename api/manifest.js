@@ -33,6 +33,13 @@ module.exports = async function handler(req, res) {
     try { name = await lookupName_(slug); } catch (e) { name = ""; }
   }
 
+  // تجربة أيقونة بصورة الفقيد واسم قصير لصفحة واحدة بأمر كينج 2026-12-23
+  var ICON_OVERRIDES = {
+    "ma599842": { name: "محمد عناني", photo: "https://lh3.googleusercontent.com/d/1icjfoYx-YPPVR8zlYBLlc5w8vyVZnWnG" }
+  };
+  var ov = ICON_OVERRIDES[slug] || null;
+  if (ov) name = ov.name;
+
   var startUrl = slug ? "/p/" + encodeURIComponent(slug) : "/";
   var appName = name || (slug ? "صدقة جارية" : "منصة الباقيات");
   var manifest = {
@@ -45,7 +52,10 @@ module.exports = async function handler(req, res) {
     background_color: "#f8f9fa",
     theme_color: "#0f4c3a",
     orientation: "portrait",
-    icons: [
+    icons: ov ? [
+      { src: ov.photo + "=w192-h192-c", sizes: "192x192", type: "image/jpeg", purpose: "any" },
+      { src: ov.photo + "=w512-h512-c", sizes: "512x512", type: "image/jpeg", purpose: "any" }
+    ] : [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" }
     ]

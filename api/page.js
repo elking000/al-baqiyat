@@ -73,6 +73,19 @@ module.exports = async function handler(req, res) {
       '<link rel="manifest" href="/api/manifest?page=' + encodeURIComponent(slug) + '">'
     );
 
+    // تجربة أيقونة بصورة الفقيد واسم قصير لصفحة واحدة بأمر كينج 2026-12-23
+    var ICON_OVERRIDES = {
+      "ma599842": { name: "محمد عناني", photo: "https://lh3.googleusercontent.com/d/1icjfoYx-YPPVR8zlYBLlc5w8vyVZnWnG" }
+    };
+    var ov = ICON_OVERRIDES[slug] || null;
+    if (ov) {
+      name = ov.name;
+      html = html.replace(
+        '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">',
+        '<link rel="apple-touch-icon" sizes="180x180" href="' + ov.photo + '=w180-h180-c">'
+      );
+    }
+
     // ٢) اسم الأيقونة على آيفون = اسم الفقيد نفسه
     if (name) {
       html = html.replace(
