@@ -194,6 +194,12 @@
       border-radius: 20px;
       margin-bottom: 10px;
     }
+    .since-line {
+      font-size: 10.5px;
+      color: rgba(210, 228, 222, 0.85);
+      margin: -4px auto 10px;
+      line-height: 1.5;
+    }
     .quote-box {
       font-family: 'Amiri', serif;
       font-size: 14.5px;
@@ -1271,6 +1277,7 @@
       <p class="deceased-title" id="d-title">المغفور له بإذن الله تعالى</p>
       <h1 class="deceased-name" id="d-name">...</h1>
       <div class="date-chip" id="d-since">نسألكم الدعاء بالرحمة والمغفرة</div>
+      <div class="since-line" id="d-since-exact" style="display:none"></div>
 
       <div class="quote-box" id="d-custom-dua"></div>
     </header>
@@ -2187,6 +2194,52 @@
 
       // تصحيح "رحل / رحلت"
       const verb = isGroup ? "رحلوا" : (isFem ? "رحلت" : "رحل");
+
+      // سطر صغير تحت تاريخ الوفاة: المدة الدقيقة منذ الرحيل (سنوات وشهور وأيام)
+      (function renderExactSince() {
+        const box = document.getElementById("d-since-exact");
+        if (!box || !person || !person.death_date) return;
+        const raw = String(person.death_date).trim();
+        const monthsAr = {"يناير":0,"فبراير":1,"مارس":2,"أبريل":3,"ابريل":3,"مايو":4,"يونيو":5,"يوليو":6,"أغسطس":7,"اغسطس":7,"سبتمبر":8,"أكتوبر":9,"اكتوبر":9,"نوفمبر":10,"ديسمبر":11};
+        let y=null, mo=null, d=null;
+        const mAr = raw.match(/(\d{1,2})\s+(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)\s+(\d{4})/);
+        if (mAr) { d=parseInt(mAr[1],10); mo=monthsAr[mAr[2]]; y=parseInt(mAr[3],10); }
+        else {
+          const g = raw.match(/Date\((\d+),\s*(\d+),\s*(\d+)\)/i);
+          if (g) { y=parseInt(g[1],10); mo=parseInt(g[2],10); d=parseInt(g[3],10); }
+          else {
+            const parts = raw.split(/[-\/]/).map(x=>x.trim());
+            if (parts.length===3 && parts.every(x=>/^\d+$/.test(x))) {
+              if (parts[0].length===4) { y=+parts[0]; mo=+parts[1]-1; d=+parts[2]; }
+              else if (parts[2].length===4) { d=+parts[0]; mo=+parts[1]-1; y=+parts[2]; }
+            }
+          }
+        }
+        if (!y || mo===null || !d) return;
+        const start = new Date(y, mo, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        if (start > today) return;
+        let years = today.getFullYear() - start.getFullYear();
+        let months = today.getMonth() - start.getMonth();
+        let days = today.getDate() - start.getDate();
+        if (days < 0) {
+          months -= 1;
+          const prevMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+          days += prevMonthDays;
+        }
+        if (months < 0) { years -= 1; months += 12; }
+        const yr = n => n===1 ? "سنة" : n===2 ? "سنتين" : (n<=10 ? n+" سنوات" : n+" سنة");
+        const mn = n => n===1 ? "شهر" : n===2 ? "شهرين" : (n<=10 ? n+" أشهر" : n+" شهراً");
+        const dy = n => n===1 ? "يوم" : n===2 ? "يومين" : (n<=10 ? n+" أيام" : n+" يوماً");
+        const parts = [];
+        if (years) parts.push(yr(years));
+        if (months) parts.push(mn(months));
+        if (days) parts.push(dy(days));
+        const txt = parts.length ? (verb + " عن دنيانا منذ " + parts.join(" و")) : (verb + " عن دنيانا اليوم");
+        box.textContent = txt;
+        box.style.display = "";
+      })();
 
       if (person && person.death_date) {
         const raw = String(person.death_date).trim();
