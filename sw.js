@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baqiyat-v70';
+const CACHE_NAME = 'baqiyat-v71';
 const RUNTIME_CACHE = 'baqiyat-runtime-v12';
 const PRECACHE = [
   '/',
@@ -42,28 +42,8 @@ self.addEventListener('fetch', (e) => {
   // raw.githubusercontent.com التي يفيدها الكاش أثناء القراءة فتُدار بالأسفل
   if (url.origin !== self.location.origin && url.hostname !== 'raw.githubusercontent.com') return;
 
-  // مانيفست ديناميكي: التطبيق المثبت من صفحة فقيد يفتح على نفس الصفحة مباشرة (إصلاح آيفون)
-  // (نفس مخرجات دالة الخادم /api/manifest — هذه النسخة تخدم الزيارات التي يعمل فيها الـ Service Worker)
-  if (url.origin === self.location.origin && (url.pathname === '/manifest.webmanifest' || url.pathname === '/api/manifest')) {
-    const mSlug = url.searchParams.get('page') || '';
-    const dynManifest = {
-      name: mSlug ? 'صدقة جارية' : 'منصة الباقيات',
-      short_name: mSlug ? 'صدقة جارية' : 'الباقيات',
-      id: mSlug ? ('/p/' + encodeURIComponent(mSlug)) : '/',
-      start_url: mSlug ? ('/p/' + encodeURIComponent(mSlug)) : '/',
-      scope: '/',
-      display: 'standalone',
-      background_color: '#f8f9fa',
-      theme_color: '#0f4c3a',
-      orientation: 'portrait',
-      icons: [
-        { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }
-      ]
-    };
-    e.respondWith(new Response(JSON.stringify(dynManifest), { headers: { 'Content-Type': 'application/manifest+json; charset=utf-8' } }));
-    return;
-  }
+  // المانيفست يمر للخادم مباشرة (نسخة الخادم تحمل اسم الفقيد وصورته)
+  if (url.origin === self.location.origin && (url.pathname === '/manifest.webmanifest' || url.pathname === '/api/manifest')) return;
 
   // صور المصحف المصوّر (مصحف المدينة): الكاش أولاً وتُحفظ أثناء القراءة
   if (url.hostname === 'raw.githubusercontent.com') {
