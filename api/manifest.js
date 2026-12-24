@@ -50,7 +50,7 @@ module.exports = async function handler(req, res) {
     short_name: appName,
     id: startUrl,
     start_url: startUrl,
-    scope: "/",
+    scope: startUrl,
     display: "standalone",
     background_color: "#f8f9fa",
     theme_color: "#0f4c3a",
@@ -65,6 +65,6 @@ module.exports = async function handler(req, res) {
   };
 
   res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.setHeader("Cache-Control", "no-cache");
   res.status(200).json(manifest);
 };
