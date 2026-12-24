@@ -36,8 +36,9 @@ module.exports = async function handler(req, res) {
   // تجربة أيقونة بصورة الفقيد واسم قصير لصفحة واحدة بأمر كينج 2026-12-23
   var ICON_OVERRIDES = {
     "ma599842": { name: "محمد عناني", photo: "https://lh3.googleusercontent.com/d/1icjfoYx-YPPVR8zlYBLlc5w8vyVZnWnG" },
-  "go775862": { name: "جمعه البياضى", photo: "https://lh3.googleusercontent.com/d/1AAMUnM1v9KEFigQwCSq2fY0F8N3v0nN4" },
-  "fa455820": { name: "فاطمه عبد الجواد", photo: "https://lh3.googleusercontent.com/d/1YISDQp7EZ2JYlVMrJmiapJjUvNOjRfhK" } 
+    "go775862": { name: "جمعه البياضى", photo: "https://lh3.googleusercontent.com/d/1AAMUnM1v9KEFigQwCSq2fY0F8N3v0nN4" },
+    "fa455820": { name: "فاطمه عبد الجواد", photo: "https://lh3.googleusercontent.com/d/1YISDQp7EZ2JYlVMrJmiapJjUvNOjRfhK" },
+"sm979260": { name: "سمير مصلح نصار", photo: "https://lh3.googleusercontent.com/d/1pIqMpXYGgud3AgNHY5qA6Pgjor72zpGX" }
   };
   var ov = ICON_OVERRIDES[slug] || null;
   if (ov) name = ov.name;
