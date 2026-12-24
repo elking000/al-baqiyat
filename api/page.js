@@ -68,10 +68,14 @@ module.exports = async function handler(req, res) {
     var name = person && person.name ? person.name : "";
 
     // ١) رابط المانيفست الخاص بالصفحة مدمجاً من أول بايت
-    html = html.replace(
-      '<link rel="manifest" href="/manifest.json">',
-      '<link rel="manifest" href="/api/manifest?page=' + encodeURIComponent(slug) + '">'
-    );
+    if (html.indexOf('rel="manifest"') === -1) {
+      html = html.replace("</head>", '<link rel="manifest" href="/api/manifest?page=' + encodeURIComponent(slug) + '">\n</head>');
+    } else {
+      html = html.replace(
+        '<link rel="manifest" href="/manifest.json">',
+        '<link rel="manifest" href="/api/manifest?page=' + encodeURIComponent(slug) + '">'
+      );
+    }
 
     // تجربة أيقونة بصورة الفقيد واسم قصير لصفحة واحدة بأمر كينج 2026-12-23
     var ICON_OVERRIDES = {
